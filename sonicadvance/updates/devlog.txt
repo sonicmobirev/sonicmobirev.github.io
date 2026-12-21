@@ -1,0 +1,420 @@
+SONIC ADVANCE (Android port) - DEVLOG
+=====================================
+
+Starting point : the 15 fps version of the game (fixed 63 ms update, SurfaceView + lockCanvas CPU
+                 rendering, one update = one drawn frame, original integer physics).
+Covered period : the 60 fps work (lots 1 to 88) and the new 15 fps build (December 2026).
+
+About this document
+-------------------
+- Entries are grouped by topic. Lot numbers are given when they are known from the delivered archives
+  (sa_60fps_lotNN.zip). Lots 1-29 have no notes (neither the owner nor the assistant kept any), so they are
+  only summarised by topic, from a comparison of the 15 fps source with the final 60 fps source.
+- Lots and steps that the owner ignored or rejected (e.g. the springboard / ramp reachability experiments)
+  are not listed.
+- Changes made by the project owner are marked [owner].
+- Rules followed throughout: the .json animation files are never edited; the owner's own edited files
+  replace mine; every delivery contains only the changed files plus a revert/ folder.
+- Nothing could be run on a device by the assistant: every change was checked by compiling and comparing
+  with the previous error set (no android.jar available) and then tested by the owner with videos and
+  the in-game physics overlay.
+
+
+======================================================================
+PART 1 - 60 FPS VERSION
+======================================================================
+
+1.1 Rendering and timing architecture
+-------------------------------------
+- Rendering moved from SurfaceView + lockCanvas (CPU bitmap) to a GLSurfaceView with an OpenGL ES 2.0
+  renderer. New package com/sega/mobile/framework/opengl: GLGraphics, SpriteBatch, SpriteTransform,
+  TextTextureCache. The scene is drawn at the logical resolution into an off-screen target and scaled once
+  to the screen. MFGraphics got a GPU branch for every drawing call; Canvas, MFDevice, MFMain and MFSensor
+  were reworked (EGL config chooser, surface lifecycle, viewport / letterbox, GLES 2.0 requirement check,
+  input events queued to the GL thread).
+- The game loop became a variable-step loop (MFDevice.renderFrame(delta)) driven by a monotonic
+  FrameClock; there is no fixed-step accumulator and no frame cap. Time spent in the background or in a
+  long hitch is not simulated.
+- New package GameEngine/time:
+    GameTime          - simulation time context. One "asset unit" = 63 ms (the authored 15 fps step). It offers
+                        advance / set / wrap / periodic / crosses / event / periods helpers so that every counter,
+                        timer, speed and easing of the original code keeps its authored duration at any frame
+                        rate, keeps fractions between frames and never fires an event twice (or skips it).
+    FrameClock        - the clock above.
+    AnimationTimeline - per-instance animation playback state, independent of draw calls.
+    RateAccumulator   - keeps the sub-integer part of a displacement in the 1/64 pixel world coordinates.
+    MenuScroll        - time-based list scrolling (drag, inertia, keyboard targets) with one position shared by
+                        drawing and hit-testing.
+- Roughly 150 source files were converted from "one update = one step" counters to GameTime-based ones
+  (players, enemies, bosses, gimmicks, effects, background managers, endings, special stage, menus, splash
+  screens, fades, MyAPI easing helpers). Event-style logic (shots, spawns, state changes at a given count) uses
+  crossing detection so that nothing is repeated or lost on long frames.
+
+1.2 Animation system
+--------------------
+- Lib/Animation and Lib/AnimationDrawer: automatic playback is time-based (AnimationTimeline) and sprites are
+  interpolated between authored poses so motion is smooth at 60 fps while durations stay the authored ones.
+- Opt-in tweening modes for UI keyframe positions, "wide" tweening of tile groups / long slides (hand-made UI
+  such as character select, scrolling bands whose tiles wrap around), and per-piece tweening of break-up
+  debris (ice, rocks, platforms). Legacy shared animations (rings, torches...) keep their explicit stepping.
+- Draw/update scopes so scene animations pause without freezing the pause-menu UI; reused menu / intro drawers
+  no longer play their entrance while hidden.
+- Helpers to draw one fixed frame or one clip of any action without playback.
+- Animation.isClosed() and a draw guard for drawers that outlive their Animation.
+
+1.3 Physics conversion (continuous integration)
+-----------------------------------------------
+The original game used v += g; pos += v once per 63 ms. At 60 fps the same arcs are obtained with continuous
+integration plus a half-step gravity bias. Main points, all in SonicGBA/PlayerObject and the player classes:
+- Authored impulses (jumps, springs, bumpers, bars, bounces off bosses, Tails' take-off, Amy's hammer, Knuckles'
+  glide) are applied as one-time impulses, not as rates, with the g/2 bias (setVelYImpulse and friends).
+- Rebounds on bosses reproduce the 15 fps behaviour exactly (they used to get lower on every hit).
+- Braking dust / skid sound fire once per 15 fps update instead of every frame.
+- Landing detection in ACWorldCollisionCalculator no longer reports a false landing when the displacement runs
+  exactly along a surface (45 degree ramps), which used to uncurl the ball in mid-air; collision probes are
+  swept in tile-sized segments; press constants are per frame. ACMoveCalculator integrates velocity once.
+- A rolling ball leaving the ground upwards stays a ball; an ejected ball is not cancelled by a spurious contact.
+- Underwater / goal / stage-clear flags are committed by the logic, not by rendering.
+
+1.4 Physics refinements found by comparing 15 fps and 60 fps videos with the overlay
+------------------------------------------------------------------------------------
+(lots 30-34, 53-54, 64-66, 68-70, 74-77, 79-88 and others)
+- Sonic, Super Sonic, Tails, Amy (lots 31, 33, 34, 63): jump arcs, spin-dash / roll behaviour, take-off impulse
+  of Tails, Amy hammer jump impulses.
+- Springs and bumpers (lots 32, 56): Neji, BallHobin, HexHobin, Banper, Spring. Lot 56 added a diagnostic block
+  in the overlay for diagonal springs (first/last contact data); Spring.java only records data, game
+  behaviour is unchanged.
+- Knuckles (lots 42, 53, 54, 77): uppercut height (18 px as at 15 fps), wall grab height (applied at the start of
+  the climb state), wall-jump push (-717), glide start no longer pushes the head into a ceiling (which ejected
+  the character sideways).
+- Slopes (lots 64-66, 86, 87): ramp launches no longer cap the take-off angle for a long vertical climb, so a
+  long vertical climb still launches vertically (lot 87, confirmed by the owner).
+- FlipH (lot 70): a character a few pixels above a descending line still counts as touching it, so the slide
+  speed no longer decays and the character no longer stands up.
+- Push-against-wall pose (lot 79) no longer flickers with the walk pose.
+- Casino Paradise slide tubes (lots 75, 76, 81, 82, 86, 87, 88): tube speed, no pause inside tubes, tube entered
+  while jumping. The tube mouth is made of two stacked invisible nodes; entry now starts from the node nearest
+  to the character, the position is really moved onto the node (lot 88) and the partner node is ignored, so
+  the character no longer flies straight through the wall or turns invisible.
+- Hammer Whirl (lot 72, EnemyObject): bounces like the other jump attacks, higher when A/B is held.
+- Subeyuka / MapObject (lot 44): the sliding block runs the original integer physics once per 15 fps update
+  (MapObject fixed-step mode) and its position is eased between updates, so it no longer breaks too early.
+
+1.5 Enemies, bosses and gimmicks
+--------------------------------
+- Bosses 1-6, BossF1-F3, BossExtra (+ Pacman, Stone), Boss1Arm, BossBroken, ProBoss1: timers, attack counters,
+  movement and bullets converted; BossF1's chain and damaging ball share one authoritative pose; Boss6 fires
+  its volley with the original 19/20 update spacing.
+- Frog, Caterpillar, Fountain, Fish, Mira, Heriko, Bat, Bee, Crab, Chameleon, Lizard, Penguin, LadyBug, Monkey and
+  their bullets, rolling/swinging platforms, steam, seabed volcano, snow robots, tea cup, ropes, cages, arms,
+  cement, motor, free-fall systems, pipes, stones, splits, breakable walls and platforms (lots 35, 36, 58, 62
+  and others) converted so durations, spawns and shots match the authored 63 ms timing.
+- Background managers (stages 1, 2-1, 5, 6-1, 6-2, extra), splash screens, fades, ending sequences and the
+  special stage (SpecialPlayer, SpecialMap, SSLostRing, SSFollowRing, SpecialStageState; lots 35, 39, 73).
+
+1.6 Sound
+---------
+(lots 37, 38, 43, 67)
+- New sound structure: SoundSystem, MFSound and MFPlayer rewritten. One background SoundWorker thread creates,
+  prepares, starts and releases players in request order; the game thread never blocks on audio.
+- One-shot effects go through a SoundPool-based voice pool; duplicates requested within 30 ms are dropped;
+  an "exclusive" channel plays one looping / sequence effect at a time; a separate long-effect channel
+  (tea cup); every effect is preloaded in the background at start-up; volume 0 mutes effects.
+- This fixed leaked looping players that could no longer be stopped and stop requests overtaking their start.
+- [owner] later revisions of SoundSystem.java (this is the version used in the new 15 fps build).
+- Music in any format (after lot 88): SoundSystem.bgmFile() now looks in the soundtrack folder (mid0 / mid1)
+  for each track with the extensions .ogg, .m4a, .mp3 and .mid (in that order) and plays the first one found,
+  so tracks no longer have to be converted to .mid. The folder listing is read once through the AssetManager
+  and cached; if no file is found the old ".mid" name is used, so existing soundtracks keep working. The media
+  player recognises the format from the file content, so MFSound / MFPlayer did not change. The same
+  SoundSystem.java works in the 60 fps and in the 15 fps builds. Speed-up versions (*_speed) use the same lookup.
+
+1.7 Menus, virtual pad, keyboard and gamepad
+--------------------------------------------
+- Virtual pad (lot 45): one /tuch/control_panel sheet replaces control_panel0..4; size scales it (0.5-1.0) and
+  opacity has 10 levels (saved as level + 64; old saves 0..3 are mapped to the nearest new level).
+  Preview while editing options. [owner] chose the asset name "control_panel".
+- Automatic line wrapping (lots 46, 47): Lib/TextWrap wraps HELP, CREDITS and TIPS on spaces (and before the
+  character that overflows for Japanese / Chinese, with no closing punctuation at the start of a line); "|" stays
+  a hard line break; tips_* texts of lang0..8 lost their manual "|" breaks; widths are measured with the font
+  actually used by setFont. [owner] TextWrap.java final version.
+- Keyboard / gamepad (lots 48, 49 and later; [owner] refined State/*.java): GameEngine/Key got kbMode (set by a
+  key / gamepad event, cleared by a touch), navPress with 350 ms delay / 110 ms repeat, "hold then release"
+  confirmation (confirmReleased / confirmHeld / confirmCancel), per-mask button presses. The chosen option
+  stays orange. Covered: title menu, START GAME, OPTIONS, language, character select, stage select, race / time
+  attack, SELECT A SOUNDTRACK (Standard2), in-game pause, in-game OPTIONS (GameState / SpecialStageState).
+  NUMPAD_ENTER and DPAD_CENTER are mapped; volume keys are queued to the GL thread.
+- Fixes: START GAME opened too early causing a soft-lock; chosen option of the level-select menu (a press
+  latch in TouchKeyRange, lot 71, plus a corrected hit-box); stage-select / options scrolling follows the cursor.
+- Title screen (lots 50, 57, 60, 61): anti-aliasing (bilinear filter) for title_left / title_right / title_sega;
+  entrance animations and layout corrections in TitleState / State.
+- Other State / TitleState / GameState adjustments (lots 30, 32, 35, 36, 40, 41, 59 and others).
+
+1.8 Bug fixes not tied to the frame rate
+----------------------------------------
+- Amy's hammer hearts (lot 63): hearts are Effect slots referencing Amy's animation; they survived into menus /
+  the next level and then drew a closed animation. Added Effect.clearAll() (called when a level is loaded
+  and left), Effect.clearAnimation(anim) (called by PlayerAmy.closeImpl before closing the animation) and a
+  draw safety net.
+- Several fixes of the very first lots (IronBar, Belt, Block and similar objects) found during the first
+  15 fps / 60 fps comparison.
+
+1.9 Physics overlay (PhysicsDebug)
+----------------------------------
+(lots 51, 52, 55, 56)
+- SonicGBA/PhysicsDebug draws a HUD for comparing builds with numbers: position, speed, physics constants,
+  state flags and measured speed, jump height / air time, frame rate. It reads private fields by reflection so
+  PlayerObject needs no changes; hooked by one line in MainState.onRender after State.stateDraw(g).
+- Lot 52: readable layout (left column below the time / rings HUD, right column), outlined text like TIPS.
+  Lot 55: "max |vel|" resets after 400 ms of standing still. Lot 56: diagonal spring block, "air" timer.
+- [owner] updated PhysicsDebug.java (the version used in the new 15 fps build).
+
+1.y Virtual pad size rendering (lot 90)
+---------------------------------------
+- The resized virtual pad (SIZE option) was smoothed and showed pieces of neighbouring sprites of the sheet on
+  its edges. It is now sampled without smoothing, like in the 15 fps version, and GLGraphics.drawRegion keeps
+  bilinear samples half a texel inside the sprite region (inner sides only) so no neighbour leaks in.
+
+1.w Camera shaking while showing the Ice Mountain boss (lot 92)
+-----------------------------------------------------------------
+- While the camera is held up to show the boss, it flipped between two positions (about 12 px) on every frame.
+  The camera limits were closer than the screen height; at 15 fps the large approach step always passed the
+  upper limit so the lower limit won every update, at 60 fps the small steps fell short and the camera
+  alternated. MapManager.cameraLogic now keeps the camera on the lower limit in that situation, like 15 fps.
+
+1.z Look up / look down scrolling speed (lot 91)
+------------------------------------------------
+- Holding up or down while standing still scrolled the camera about 3-4 times faster than in the 15 fps version:
+  the look offset (focusOffsetY, +/-15 per update) was applied once per 60 fps frame. It is now integrated with
+  GameTime.advance so it moves 15 units per 63 ms like the original.
+
+1.x Stage intro transition (lot 89)
+-----------------------------------
+- After the LOADING screen, one frame of the level (character and HUD) was visible before the stage intro.
+  Cause: GameState went through the intermediate state 36, which drew the level without any fade. The end of
+  loading now goes straight to the intro (state 15) with a fade starting from black (fadeInit(255, 204)).
+  The same defect existed in the original 15 fps version; fixed in both builds.
+
+======================================================================
+PART 2 - NEW 15 FPS VERSION (sa_15fps_sans_gl.zip)
+======================================================================
+
+Goal: a new 15 fps source containing the 60 fps features that are not about the frame rate or physics.
+The rendering (Canvas / MFDevice / MFGraphics) and the 63 ms loop are those of the original 15 fps version.
+
+Taken from the 60 fps work
+- New sound structure (SoundSystem [owner], MFSound, MFPlayer).
+- New keyboard / gamepad commands (Key, TouchKeyRange, State/*.java [owner], Standard2, MFMain key mapping).
+- New virtual pad (display and options): State, GlobalResource, tuch/control_panel(.json/.png),
+  control_panel5.png.
+- Automatic line wrapping: TextWrap [owner] and tips_* without "|" (help / about keep their "|").
+- Amy hearts fix (Effect, PlayerAmy, GameState, Animation.isClosed).
+- START GAME soft-lock fix and level-select chosen-option fix (TitleState, GameState, TouchKeyRange).
+- PhysicsDebug [owner] + display hook in MainState, adjusted to 15 fps (speeds measured per 63 ms unit).
+- Stage intro transition fix (see 1.x, file sa_15fps_intro_fix.zip).
+
+Deliberately NOT taken: the OpenGL graphics structure, GameTime, MenuScroll, FrameClock, interpolation, the
+variable-step loop, and every physics / animation change.
+
+Technical choices
+- State files were merged hunk by hunk: framerate hunks reverted or converted back to per-update counters,
+  feature hunks kept. Keyboard scrolling of the options / stage lists was rewritten as a per-update easing step.
+- Standard2: soundtrack screen driven by keyboard.
+- SoundSystem includes the any-format music lookup described in 1.6.
+- Known limits: not run on a device by the assistant (only compile-level checks); the "about" file keeps the
+  15 fps version line (5.0.1).
+
+
+======================================================================
+OPEN POINTS
+======================================================================
+- Slide-tube entry while jumping (lot 88): awaiting the owner's test.
+- Stage intro transition fix (lot 89 / sa_15fps_intro_fix): awaiting the owner's test.
+
+1.v Lot 93 - Stomp / item-box rebounds too high
+  Cause: doAttackPose/doItemAttackPose mirrored the continuous velY (half a gravity step above the
+  15fps-seen velocity) and then added the impulse bias again. Item box also used raw setVelY
+  (-900 without bias). Fix: use seen = velY - half-gravity (as doBossAttackPose), setVelYImpulse for
+  the result; EnemyObject Amy -900 now setVelYImpulse, Tails -600 gets the half-gravity bias.
+  Files: SonicGBA/PlayerObject.java, SonicGBA/EnemyObject.java. Not tested in-game.
+
+1.u Small loop (stage 1-2) vertical launch too high (lot 97)
+  The loop is not a pipe: 1_2.gi holds gimmicks 34/35 (ductIn/ductOut), 36 and 37 (ground pushes setVelX(+-1900)),
+  with the ring itself in map tiles/terrain. On the ground PlayerObject.setVelX() is not idempotent (it projects
+  onto the slope), so applying it every 60fps frame instead of once per 63 ms tick raised the speed (about 2500 vs
+  2100 at the exit, launch rise about 1.6x). Fix: GimmickObject cases 36/37 apply the push once per asset tick
+  (groundPushDue, reset in doWhileNoCollision). Other per-frame setVelX/setVelXPercent callers (Belt, Banper, FlipH,
+  FreeFallSystem, HexHobin...) may deserve the same check. Not tested in-game.
+
+1.r High-fps audit (lot 98)
+  Tester at 100-120fps falls off the top of loops. No dt-dependent cause could be proven by reading the code:
+  GameTime/RateAccumulator keep sub-integer carry, MFDevice.renderFrame has no dt clamp, ground displacement uses
+  GameTime.distance + integratedVelocity, leaveGroundPress scales linearly (makes leaving the ground harder at
+  small dt, not easier). The ceiling test in PlayerObject (v*v/4864 against FAKE_GRAVITY_ON_WALK*|cos|, or brake
+  animation 17) is rate independent, so a fall at high speed means totalVelocity was lower than shown.
+  Added a HUD line "leave ..." (PlayerObject.leaveReason) giving the reason for the last ground loss, to diagnose
+  with one capture. Fixed Belt (zone 4): setVelXPercent(82) was applied every frame (4x at 60fps, 8x at 120fps);
+  now once per 63 ms. Same pattern as lot 97 (non-idempotent per-frame calls); remaining candidates: Banper,
+  FlipH, FreeFallSystem, HexHobin, BallHobin. Not tested in-game.
+
+1.v PhysicsDebug standalone (lot 99)
+PhysicsDebug.java no longer references Spring.debugFirst/debugLast (debug-only fields not present in the project's Spring.java). The "leave ..." HUD line is kept. Audit of Banper / FlipH / FreeFallSystem / HexHobin / BallHobin: all apply airborne or one-shot impulses (collisionState forced to 1, or released once), so they are idempotent per frame and need no change.
+
+1.w Loop fall-off diagnostics (lot 100)
+Tester video (120 fps, ~2000 speed): the character leaves the ground on the loop wall around face degree 255-262 while in ball form, at full speed, so it is neither the brake/ceiling speed test nor the slow-wall test. Added telemetry only: ACWorldCollisionCalculator.leaveInfo (branch flat/wall/noGround, normal displacement, press, angle diff, foot degree, move distance) appended to PlayerObject.leaveReason and shown on two HUD lines.
+
+1.x PhysicsDebug layout
+dir R/L is shown next to the POSITION title (user-edited PhysicsDebug.java kept as the base).
+
+1.y Rail speed at 60fps, 60fpsMax option, fps counter (lot 104)
+Rail sliding (45 degree) was ~25-30% faster at 60fps (measured 2.7 px/u against 2.1 px/u): on steep ground the foot only lands on whole pixels along one axis, a 0.5 px step overshoots to the next pixel and the overshoot was discarded every frame. ACWorldCollisionCalculator.moveVelocity keeps the overshoot as a debt while PlayerObject.slipping (flag compensateSnap) and takes it off the next steps (sub-half-pixel repayment steps are skipped and kept as credit). Camera and normal ground movement are untouched.
+Main.fps60Max (the "60fpsMax" option; a Java identifier cannot start with a digit), false by default: when true Canvas.onDrawFrame spaces frames at least 1/60 s apart.
+PhysicsDebug: the fps counter is drawn at the top centre (FPS_TOP_Y).
+
+1.z PhysicsDebug ground trace (lot 105)
+New HUD block (SHOW_TRACE): (face degree : total speed) every 15 degrees during the last ground run, peak |total| with its degree, and the velocity when the character leaves the ground. leaveReason is read by reflection so the same file compiles in the 15fps project.
+
+1.aa Small loop: ground push paced by the game clock (lot 106)
+Ground trace from the new videos: 60fps 14:-1900 30:-1955 45:-2178 61:-2581 (speed grows while climbing, launch v -635,-2439); 15fps decays from a ~2600 peak to 1955-2184 at the top (launch 1848-2077). The growth matches setVelX(-1900) (gimmicks 36/37, non idempotent on slopes) applied every frame. GimmickObject.groundPushDue() is now based on GameTime.elapsedSeconds() (one push per 63 ms regardless of the number of calls per frame); PhysicsDebug shows "loop pushes".
+
+1.ab Small loop: no push on the steep wall (lot 107)
+Lot 106 video: launch speeds 1844-2179 (mean ~2080) against 1848-2077 (mean ~1940) at 15fps. The ~2180 launches come from a push at ~60 degrees (61:-1888 -> -2244). GimmickObject.groundPushAllowed(): gimmicks 36/37 no longer push on slopes steeper than ~49 degrees.
+
+1.ac Small loop: cap on the ground push speed (lot 108)
+Lot 107 video (ad06c25e): launch still ~2175 (15fps mean ~1940); the 61 degree jump (-1889 -> -2244) was not removed by skipping pushes on steep slopes. setVelX(+/-1900) on a slope is divided by cos(slope). GimmickObject.capGroundPush() limits |totalVelocity| to 2000 right after each push of gimmicks 36/37 (lot 107 gate removed). Flat pushes unchanged.
+
+1.ad Loop fall-off at 60fps: wall branch leave test (lot 109)
+Video c70b08ce: the character left the ground in the big loop at ~250 degrees, v=1903: "leave wall away=-83 press=82 diff=70 fd=250 mv=90,0", i.e. away+press = -1. The wall branch of ACWorldCollisionCalculator decides from the displacement of a single frame, which on steep ground (foot on whole pixels) can be a leftover such as (90,0). The branch now also requires the real velocity direction to differ from the new ground direction by more than getMinDegreeToLeaveGround() (same criterion as the flat branch).
+
+1.ae Look up/down scrolling time and Magma fireballs (lot 110)
+PlayerObject.getFocusY() advances the look delay (32 units) and the scroll speed (15 px/unit) but the 60fps camera code calls it several times per frame, so both ran faster than at 15fps. The state now advances once per frame (GameTime.frameId()).
+Magma: animation frame 6 lasts several updates at 60fps and the two fireballs were fired on each one (duplicated sprites). They are now fired once per cycle.
+
+1.af Subeyuka block breaking on slopes (lot 112)
+Since lot 64/66 ACWorldCollisionCalculator.leaveGroundPress() scales the press-to-ground constant by the frame time. The Subeyuka block runs the original physics once per 15fps update (lot 44), so its displacement is a whole 63 ms step and the scaled press was ~4x too small: the block left the slope and landed again, each landing removing a crash point (2 -> 0, block destroyed). ACWorldCollisionCalculator.fixedStep (set by MapObject.setFixedStep) now uses the unscaled constant for such objects.
+
+1.ag Conveyor belts too fast at 60fps (lot 113)
+Standing still on a belt the HUD showed -2.0 px/u at 15fps and about -8 px/u at 60fps. Belt.logic() and Block.logic() call player.moveOnObject(footX +/- 128, footY) every frame; moveOnObject does not scale the displacement, so 128 units were applied 4 times per 63 ms. The displacement is now GameTime.distance(this, "beltMove", +/-128).
+
+1.ah Snow belt walking speed (lot 114)
+Walking on the snow belt: 146 raw/u at 15fps against 121 at 60fps. At 15fps the player accelerates by a whole MOVE_POWER step (28) and moves before the belt clamps velX to 118 (118 + 28 = 146); at 60fps the clamp is applied every frame and the engine moves with the mid-frame speed (118 + 3.5). Belt (zone 4, non-ball animations) now clamps to 118 + MOVE_POWER * (1 - assetUnits / 2), about 142 at 60fps, which measures 146. The ball branch (82 % once per 63 ms) is unchanged.
+
+1.ai Boss explosions after X-Zone boss 3 (lot 115)
+After BossF3 is defeated (state 3, brokenFrame >= 68) a Boom was spawned on every update through a "brokenFrame % 1 == 0" test, which is always true, so 60fps produced 4 times more explosions (and sounds) than 15fps. It now uses GameTime.periodic(..., 1, 0): one explosion per original 63 ms step.
+
+1.aj Chaos Emerald message flicker at the end (lot 116)
+In NormalEnding state 13 the fade-out to the SEGA logo was started by "endcount == EMERALD_DISPLAY_COUNT" (80). At 60fps the integer endcount stays at 80 for several frames, so once the fade finished the test was true again and restarted the fade, giving two flashes of the background before the logo (frame luminance of the 60fps video: 6 -> 0 -> 5..0 -> 5..0 -> logo). The same pattern at END_DISPLAY_COUNT (45) in state 11 restarted the credits fade every frame. Both now fire once through GameTime.event + GameTime.crosses.
+
+1.ak Ending sequence animations too fast (lot 117)
+In NormalEnding several displacements were applied once per drawn frame: the speed-light streaks (+60 per draw, and two streaks created per logic call), the upward clouds (CLOUD_UP_SPEED) and the horizontal clouds (CLOUD_RIGHT_SPEED, in draw state 3 and in cloudRightLogic). At 60fps they ran 4 times faster. They now use GameTime.advance, and the streaks are created once per original 63 ms step (GameTime.periods).
+
+1.al Pipe direction changes drifting off the tube axis (lot 118)
+Code review of the pipe movement (rare bug, not reproducible). In PlayerObject the segment clock pipeSegT, which emulates the 15fps tick grid, was rebased with Math.ceil(pipeSegT) at each turn. The turn is due at tick ceil(pipeDetectT)+1, so when the frame ended past it the clock was shifted by up to one whole tick; the next segment target (start + v * tick) was then wrong and the character was pulled off the pipe axis. A model of a corner (15fps reference vs 60fps with jittered frame times) showed lateral errors up to about 400 units (6 px) before the fix and none after. The clock now subtracts exactly ceil(pipeDetectT)+1 and restarts at 0 after the entrance move (pipeIn).
+
+1.am Casino Paradise ball pipe (Split.java): after the Down/Right/Left release the player was handed to normal 60fps collision with a 1580-unit first step that hit the pipe mouth geometry (pushed sideways, vy zeroed -> slow fall). The 15fps first tick moved ~2872 units in one step without touching it. Now the release runs a collision-free "ghost" flight for exactly one asset unit (x = x0 + vx*t, y = y0 + vy*t + g*t^2/2), then hands over with vx and vy+g.
+
+1.an Casino Paradise rail launch (PlayerObject.java, RailFlipper.java): the rail flipper rect is 8px wide and in 15fps its trigger point was exactly x=173056, the left edge of the next diagonal rail rect (x0<=x). At 60fps the trigger point varied inside the 512-unit sweep window, so the ball launched beside the next rail, missed it and fell back to be flipped again. setRailFlip(flipperX) now snaps the foot X to the continuous first-contact point (flipperX+1024 moving left, flipperX-512 moving right) before launching.
+
+1.ao Loop wall top launch at low framerate (PlayerObject.launchFromPreviousTick): the launch angle/speed were taken from the last recorded ground sample older than half a tick; at 20fps that sample is a whole 50ms tick old (75 degrees on the loop wall -> vx=-471, ball tilted to the left instead of vertical). The sample is now interpolated towards the current state to the wanted time (no effect at 60fps, fps-independent).
+
+1.ap Spin Dash released next to a pit (PlayerObject.java): the ground-leave launch used the state of half a tick earlier; at low framerate that sample was the charging tick (total velocity 0) so the ball left the ledge with vx=0 and dropped straight down. Samples with zero/opposite speed vs the current speed are now ignored (current state used) and the Spin Dash release clears the ground history.
+
+1.aq Low framerate one-shot animations (AnimationTimeline.java): the end of a non-looping animation waited for the first step whose accumulated time reached the last pose duration, so a 1-unit pose (crouch transition, animation 46) lasted 2 steps (100 ms) at 20fps vs ~67 ms at 15fps. The last pose now ends when due rounded to the nearest step (half-step tolerance), only for steps longer than 30 ms; 60fps unchanged.
+
+1.ar Chained animations lose time at every switch (AnimationTimeline.java, AnimationDrawer.java): when a non-looping animation ends the player code switches the action in the next draw and the new animation restarts at 0, losing 1-2 steps per switch (bar spin 25->26->25: 550 ms/cycle at 60fps, 600 ms at 20fps, nominal 504). The finished timeline now keeps its signed overshoot plus the idle time since its end (valid within 1.5 steps) and restart() hands it to the next animation. Modelled cycle: 504 ms at 60/30/20/15fps.
+
+1.as Spinning bar (Neji): spin driven by its own framerate-independent clock (5+3 units = 504 ms cycle); animation switch, displayed phase (new AnimationDrawer.presetRestartPhase) and jump direction (up during first 4 poses of anim 25, else down) all derive from it. Lot 126 chain carry stays for other animations.
+
+1.at Lot 128: packaging fix, lot 127 shipped AnimationDrawer (uses AnimationTimeline.chainCarry from lot 126) without AnimationTimeline; lot 128 contains Neji, AnimationDrawer and AnimationTimeline together. No code change.
+
+1.au Quarter pipe launch at low framerate: in launchFromPreviousTick a mid-curve sample (older sample flatter by 15..30 degrees) is no longer treated as a ramp (which clamped the launch to 310 degrees), and when the current ground is exactly vertical (90/270) the launch angle is that vertical angle instead of an interpolation from the older curved sample (284 at 20fps vs straight up at 60fps).
+
+1.av Sonic air dash (17 -> 18) and double-jump (spin attack) effect: end-of-animation is tested before drawing instead of after, so the last pose is no longer shown one extra update (air dash start measured 133 ms at 60fps vs 200 ms at 20fps in the owner videos). Guarded by drawer.getActionId() == current action.
+
+1.aw Half loop exit: when leaving a ceiling (face 170-215 normalised to 0-359, v>0) launchFromPreviousTick never launches steeper than 199 degrees. Measured 'last jump': 15fps 21-36 px; with a 204 limit 20fps 38-45 px and 60fps 53-60 px; jump height scales with sin^2 of the angle above horizontal, so 199 gives about 26 px (20fps) and 35 px (60fps). The engine reports the face as -180 at low framerate, hence the normalisation.
+
+1.ax Wall bumper (BarHorbinV) then slope pass-through at low framerate: horizontal movement in the air (actionState != 0) now uses the end-of-update velocity (GameTime.endVelocity) like the 15fps engine instead of the average velocity; measured at the crossing: 20fps ~2-4 px behind 60fps/15fps, hitting a flat ceiling block (cd=180). Vertical axis and ground movement unchanged. Replaces the lot 135 diagnostic.
+
+1.ay Slope take-off (steep curve ending near vertical, measured face 279): at low framerate launchFromPreviousTick interpolated the face to 284 (vx 428 vs 264 at 15fps); the final face is now used when it is within 12 degrees of vertical, as in lot 129 for exactly 90/270. The launch also loses g/2 of vertical velocity (the 15fps engine applied gravity before the first air move): measured rise 114 px at 15fps vs 128 (20fps) and 133 px (60fps); curve fit gives effective launch speed 1606 vs 1779.
+
+1.az Vertical wall / quarter pipe take-off at 60fps: the 15fps ground update ran past the end of the wall by half a step on average, so the character left higher than at 60fps (15fps apex y 364251 vs 60fps 364956 in the hang-bar test). The missing overshoot is given as extra launch speed in launchFromPreviousTick for near-vertical rising launches: vertical speed += gravity * 0.5 * (0.794 - step) (20fps level) plus up to gravity * 0.5 * 0.263 above ~40fps (15fps level); zero at 20fps and below. (Moving the foot position instead was refused by the free-space probe and had no effect.)
+
+1.ba Steep curve take-off angle (quarter pipe / wall end): 15fps launched along the face of the last ground update (279 degrees, vx 450 for vy -2943); 60fps used the 15.8 ms older sample (296, vx 1302) and 20fps stopped its last ground update at 296. Launch now follows the last ground face for faces 250..300 (right) / 60..110 (left) at every framerate, capped to 9 degrees from vertical (279 / 81). The g/2 and 60fps speed adjustments of 1.ay/1.az use the same widened range. The ramp test no longer applies to these launches: its 63 ms window caught the 335 degree sample of the curve at 60fps/20fps and clamped the launch to 310 degrees (vx 1300-1900); at 15fps the window held one sample.
+
+1.bb Underwater jump too low below 60fps: under water the movement is called with velX>>1 / velY>>1, which never matched the velocity channel, so GameTime.integratedVelocity took it as an impulse and returned the end-of-frame velocity instead of the average (jump lost g*dt/2 of speed per update: about 1% at 60fps, 3% at 20fps). The half-speed value is now recognised and averaged like in the air. Water gravity (3/5) and the jump start speed (-1373 at ground leave) were already identical in the videos.
+
+1.bc Trampoline (CaperBed) bounce height depended on frame rate. The bounce power is 4/3 of the fall speed read at the end of the update in which the pad is reached; that reading goes past the moment of contact by up to one step, so the power grew with the step and compounded on following bounces. CaperBed now rebuilds the speed at the moment of contact from the speed at the start of the update and the distance from the foot position recorded at the start of the update (PlayerObject.frameStartFootY), v^2 = v0^2 + 2 g d, plus the half-step overshoot of 60fps (the reference accepted at 60fps). When the character falls back after a bounce of the pad, the 15fps engine reads a speed fixed by the previous power (whole ticks of flight: n = ceil(2P/g - 1), read speed g*n - P); CaperBed reproduces it (18578 after 10582, then the 2948 cap). beSpring is unchanged.
+
+1.bd Egg Rocket Zone intro: the shake was wrong and the scroll sank at 60fps. The rocket scenes call setShake(20, random) and setShakeX on every update, and MapManager pushed the camera on every frame, so the pushes piled up 4 times as fast as at 15fps (and at 60fps the push sign only changed when the integer counter changed, so same-sign pushes were stacked). The shake pushes are now given once per 1/15 s, with the 15fps counter, sign and amplitude rules, while the camera easing still runs every frame.
+
+1.be Invincibility stars appeared in bursts at 60fps. The test systemClock % 2 == 0 ran on every drawn frame while systemClock changes only every ~4 frames at 60fps, so several stars were spawned during each even tick and none during the odd one. A star is now spawned once each time the clock reaches an even value (also when a low frame rate skips one), which gives the 15fps rhythm of one star per two ticks.
+
+1.bf PhysicsDebug: new BUTTONS group on the right column. Shows whether A (16777216) and B (Key.gSelect | 8388608) are held with the held time, and the last 6 press / release events with the game clock in ms, the age, the held time and the time since take-off (or "ground"). Reads the raw gamepad state (MFGamePad press / repeat / release), so the same file works in the 15fps and 60fps builds.
+
+1.bg Jump launched from a spring lasted a different time at each frame rate: low jump window too long at 20fps. At the start of a jump, when A is released, the character gets an extra deceleration (0.75 g per tick) during smallJumpCount = 4 units. A spring reached inside that window (easy with the descend dash, which shortens the fall) gives a lower launch. The integer counter only reaches 0 at the end of the frame that crosses the limit, so the last frame was counted whole: the window lasted ceil(4/dt)*dt, i.e. 4.0 units at 15fps but 4.76 at 20fps (+19%), 4.2 at 30 and 60fps. The last frame now applies the deceleration only for the part of the frame inside the window, so the total is always 4 x 0.75 g, as at 15fps. Same fix in PlayerSuperSonic (window 9).
+
+1.bh Super Sonic jump, trail and Pacman trap shake. (a) Jump: at 15fps the take-off tick moves the character by START_JUMP_VELOCITY for one whole tick without gravity, then START + g and + g per tick (apex 133 px above the ground). The 60fps build did not count that free tick at the take-off frame, so the jump grew with the frame duration (115 px at 60fps, 127 at 20fps). The speed is now kept constant for one asset unit counted from the press (the press frame included), then START + g/2 with gravity; the last frame of that phase is split proportionally (gravity and the small-jump window). (b) Trail: the three doubles reused the height of the last 3 updates, i.e. 3 frames (50 ms at 60fps) instead of 3 ticks. The height history is now time-stamped and the doubles lag 1, 2 and 3 asset units. StarEffect starts at -180 so the first move equals the 15fps -360. (c) BossExtraPacman: a left/right press shifts the trap for exactly one tick at 15fps, but a press lasts a single drawn frame, so the shake was nearly invisible at 60fps. The shift is now held for one asset unit.
+
+1.bi Knuckles glide sink speed depended on the frame rate. At 15fps velY changes by +-90 once per tick depending on which side of 128 it is, so it alternates between two values (114 / 204, mean 159) and the mean is the real sink speed. The 60fps build applied the +-90 continuously, so velY settled exactly on 128 with a ripple that depended on the frame rate (mean about 128 at 60fps, 116 at 20fps): Knuckles sank 8-20% slower. The step is now applied once per asset unit (also for anti-gravity); the launch frame counts as the first tick.
+
+1.bj PhysicsDebug: jump height ("rise" and "last jump") is now measured from the last grounded position instead of the first airborne frame, which had already moved by one frame duration and made identical jumps read 58 / 60 / 70 px at 15 / 20 / 60 fps (real apex 75.75 / 75.8 / 76.0 px above the ground). Debug HUD only; the same file works in the 15fps and 60fps builds.
+
+1.bk Knuckles glide sink speed and start height depended on the frame rate. At 15fps the glide cancels the gravity of every update (+g by the physics, -g by the glide), so the only vertical change is the +-90 step per tick around 128 (114 / 204, mean 159). Applying +g and -g continuously with fractional carries left a frame-rate dependent error (HUD 161 raw/u at 60fps, 163-168 at 20fps instead of 158-159). The gravity is now skipped while gliding (PlayerObject.skipAirGravity, overridden by PlayerKnuckles) and the glide only applies the +-90 steps, once per asset unit; the start keeps velY = 384. Start height: 15fps lifts the character 8 px then moves it by a whole tick at 384, i.e. -128 (2 px) at the end of the start tick; the 60fps build lifted it 8 px and moved it by dt*384 only, so it hung 4-6 px too high for a unit. The lift is now 128 + 384*dt, the same -128 at the end of the start frame at any frame rate (the wall-grab height uses the same value).
+
+1.bl Knuckles glide covered more distance at high frame rates. At 15fps the glide sets velX from scratch every tick (flySpeed * sin / 100) and the air drag of the jump then removes velX * 3 / JUMP_REVERSE_POWER (32) from it: a constant factor of 0.906 on the freshly computed speed (706 at the first tick). The 60fps build applied that drag as a time-based drag (0.906^dt) on a speed that is reset every frame, so the factor was 0.974 at 60fps, 0.926 at 20fps (initial speed 752 / 712 instead of 706). The glide now applies the 0.906 factor itself, with the original integer calculation, and the time-based drag is skipped for that frame (PlayerObject.skipAirDragX).
+
+1.bm Tails flight/fatigue (PlayerTails.java): the flap thrust (-90 x 6), +30 per tick, the -176 re-press limit, the 128-tick flight counter and the tired sink (+30/tick) now run once per asset unit (flyTick), like a 15fps tick, with button presses latched between ticks; air gravity is skipped in flying/tired states (it was cancelled by the original code anyway). Removes the frame-rate-dependent overshoot of the flap window (Tails rose higher at lower fps).
+
+1.bn Air control (PlayerObject.java): the in-air acceleration (movePowerInAir) is weighted by r*(1-r^dt)/((1-r) r^dt)/dt (advance already multiplies by dt; the drag applied afterwards scales the term) (r = 1-3/JUMP_REVERSE_POWER) when the air drag applies, so that accel + drag reproduce exactly the 15fps tick recurrence v = (v+power)*r. Horizontal air speed now converges to the same value (~889) at every frame rate instead of ~934 (continuous model).
+
+1.bo Air top speed to the right (PlayerObject.java): the 15fps integer drag stalls the rightward air speed at 879 (leftward -890, exact 889.3); the time-based model now removes 1 unit of air power to the right while the drag applies, so the top speed is ~879 at every frame rate.
+
+1.bp Air drag start after jumps (PlayerObject.java): the vertical-speed test that enables the horizontal air drag (and the air power weighting) uses the speed sampled on the whole asset units counted from doJump (airGateVelY), as the 15fps tick tests it with the speed of the previous tick. Removes the ~3% lower horizontal speed after fast upward jumps/ejections.
+
+1.bq Subeyuka ejection (Subeyuka.java): the block drawn on screen is eased between two 15fps updates, so the character carried by it was up to one update behind the real block position when it was ejected (the whole ejection started ~9 px too far back and reached the wall above the block's lower edge). The character is now brought to the block's real position right before the ejection jump.
+
+1.br Casino Paradise drum (SpringPlatform.java): the original integer spring/dry-friction update runs once per asset unit on the real position (trueY); the position used and drawn (posY) follows a cubic Hermite curve through the last real positions and carries the character with checkWithPlayer every frame, so the drum settles like the 15fps one (amplitude loss 509 units per half oscillation on the 15fps recording = the drum alone) while moving fluidly at any frame rate (max 63 ms delay). The continuous version damped it differently and settled far too slowly at 20fps/60fps.
+
+1.bs Mod Loader (new Mod package, assets/libraries, TitleState, MFMain). A MOD LOADER entry in the main menu (between OPTIONS and GAME WEBSITE) lists "Default" and the mods found in Android/media/<package>/mods (zip files dropped there are extracted automatically). Choosing a mod compiles its java folder on the device (dex2jar on the game dex for the classpath, ECJ with assets/libraries/android.jar, dx), stores it and restarts the game; at launch ModApp/ModBoot insert the compiled classes before the game's own (classes with the same name replace the originals), ModAssets overlays the mod assets on the AssetManager and ModRes serves the mod resources. "Default" clears the mod and restarts. The Exit confirmation dialog also has a MOD LOADER button, as a way out when a mod replaces TitleState. Not tested in game. The compiler class is the one provided with the Sonic Jump Revival loader (jp.co.sega.sonic_jump.monthly.sum.JavaECJCompiler, kept in its package because libraries.dex calls its loadFromAssets), adapted to the mods folder and MFMain; the game classpath jar is cached until the APK changes. The compiler class lives in io.github.sonicmobirev.sonicadvance; libraries.dex hard-codes the name of the original compiler class for its message loader, so the library class loader returns the game's class when that name is requested. Dex/jar files are copied to private storage (read-only) before loading, as Android 14+ rejects writable dex files; a file access entry (storage permission on Android 6-10, all-files access screen on Android 11+) appears in the menu when the mods folder cannot be used. Below Android 5.0 (API 21) the Mod Loader is disabled: no menu entry, no exit-dialog button, and the boot/restore/resources hooks do nothing. The Mod Loader now logs each launch with a mod (injected dex, overlaid assets, uncaught exceptions) to mods/log.txt, ignores resource/mipmap (launcher icons), and, if the game was closed within 25 s after a start with a mod, offers to go back to Default at the next start. The mod dex is now added through the application's own DexPathList (addDexPath then moved to the front, or makeDexElements with the app class loader) instead of copying the elements of a temporary DexClassLoader, which Android 8+ may reject with "multiple class loaders"; the log also lists classes already loaded before the injection and tests the loading of each mod class.
+
+1.bt Bat bullet explosion (BatBullet.java, AnimationDrawer.java, Animation.java): the pieces of the explosion jumped 10-20 px between poses, and the poses blink (pose, empty frame, pose, empty frame...). The drawer now tweens the pieces like the breaking rock, but towards the next visible pose over the whole time that separates them, and the empty frames stay empty, so the blinking keeps its authored rhythm while the pieces move continuously.
+
+1.bu - Slide tubes (Casino Paradise Z3): leg duration now framerate-independent. On touching a node, the original 15fps leg (512-unit sub-steps, same collision test, clamp to node) is replayed to get its per-tick path; the player follows it in continuous time. Straight legs use start + vel*t.
+
+1.bv - Main menu: MOD LOADER entry now uses the new title sprites (title.json actions 12/13) instead of drawn text.
+1.bw - Mod Loader ported to the 15fps version (Mod/*, TitleState menu entry, MFMain hooks), delivered as a separate package.
+
+1.bw (fix) - 15fps: removed a stray "instance = this" in MFMain.onCreate that skipped canvas creation (mCanvas null on resume).
+
+1.bx - Mod Loader: Android/media/<package>/mods is created at first launch (permission requested once only if creation fails).
+
+1.by - ModApp: crash handler (DebugActivity) so ModApp can replace SketchApplication as the application class in Sketchware Pro.
+
+1.bz - Quit game (60fps): process is killed shortly after the finishing Activity is destroyed (previously only finish(), process stayed alive).
+
+1.ca - Quit game: finishAndRemoveTask() on API 21+ (removes the task from recents), finish() fallback.
+
+1.cb - Mod Loader: hidden API exemption before dex injection (Android 9+/recent) so replaced .java classes can load; result logged.
+1.cc - 15fps package: MFMain quit uses finishAndRemoveTask().
+
+1.cd - Mod Loader: on launch with a mod, a dialog lists mod .java classes not replaced (already loaded / ModApp not the Application class / injection error).
+
+1.ce - Mod Loader: Mod.ModProvider (ContentProvider) starts the injection before the game without changing the Application class.
+
+1.cf - Mod Loader: exact list of mod classes loaded before injection (dex parsing); logcat errors dumped to mods/log.txt 8 s after launch with a mod.
+
+1.cg - Mod Loader: removed findLoadedClass() check (it defined the original class before injection and blocked replacement).
+
+1.ch - Mod Loader diagnostics: thread stack dumps at 5 s and 15 s, logcat errors at 6 s after launch with a mod.
+
+1.ci - Mod Loader diagnostics: GL thread stack sampling (40 x 50 ms) at 10 s; two minimal test mods (assets only / one class only).
+
+1.cj  Mod Loader: when a mod dex is injected, base.apk is copied to a private folder and the copy replaces the base.apk element in the app class loader (Android 8+), so original classes are no longer run from the AOT-compiled APK code that assumed the original class layout; result noted in mods/log.txt. Not tested in game.
+
+1.ck  Mod Loader: mod classes are no longer loaded at startup but ~10 s later, and mods/log.txt now records the game viewport geometry (screen size, scale factor, Def.SCREEN, density) to diagnose a misplaced canvas when mod classes are active. Not tested in game.
+
+1.cl  Mod Loader: optional mods/debug.txt switches (skipDiag, skipAssets) and a TestEmpty mod to isolate which part of mod activation breaks rendering; viewport logs showed correct logic geometry. Not tested in game.
+
+1.cm  Added bisect test mods (unmodified TitleState; harmless extra asset) for the remaining canvas problems; mod activation alone and diagnostics were confirmed fine by an empty test mod. Not tested in game.
+
+1.cn  Mod Loader: the mods' java folder is no longer supported (JAVA_ENABLED = false: no compilation, no class injection, no hidden-API access); only assets and resource are applied; diagnostics only with a "diag" line in mods/debug.txt. Built for both 60fps and 15fps. Not tested in game.

@@ -39,18 +39,19 @@
           This is the page where you can follow instructions on how to use the <strong>Map Editor</strong>.
         </p>
         <p>
-          If you encounter glitches or other problems in the <strong>Map Editor</strong>, some of your answers can be found in the <a href="../support/questions.html#gamemaps"><strong>Q&A Page</strong></a>.
+          If you encounter glitches or other problems in the <strong>Map Editor</strong>, some of your answers can be found in the <a href="../support/questions.html#maps"><strong>Q&A Page</strong></a>.
         </p>
       </article>
       <br id="basics"><h2>Basics</h2>
       <article>
         <h3 class="title">First steps</h3>
-        <img class="center" src="img/maps0.png">
+        <img class="center" src="map/0.png">
         <p>
           The <strong>Map Editor</strong> is a feature that allows you to check the different game maps and even modify them to test them out!
         </p>
         <p>
-          When entering the <strong>Map Editor</strong>, you will see the top layout of the first stage.
+          The Map Editor displays the menu section and the map canvas containing the stage layout and the Y position numbers on each side of the layout.
+          When entering the Map Editor, you will see the top layout of the first stage.
         </p>
       </article>
       <article>
@@ -59,7 +60,7 @@
           You can slide around on the stage map to move in all directions.
           You can also slide both fingers vertically in opposite directions to zoom in and out the stage map.
         </p>
-        <img class="center" src="img/maps1.png">
+        <img class="center" src="map/1.png">
         <p>
           If you slide both fingers horizontally in opposite directions, you can change the width of the grid boxes.
           This is useful in case you have trouble selecting a box.
@@ -72,13 +73,13 @@
           You can find the different usage of each option by checking the different sections of this page.
         </p>
         <p>
-          If you want to get a higher view of the canvas, you can hide the menu section by pressing the <strong>&#9776;</strong> icon.
+          If you want to get a higher view of the map canvas, you can hide the menu section by pressing the <strong>&#9776;</strong> icon.
           Press this icon again to display the menu section back.
         </p>
       </article>
       <article>
         <h3 class="title">Music controls</h3>
-        <img class="center" src="img/maps2.png">
+        <img class="center" src="map/2.png">
         <p>
           The music controls let you listen to music to give an ambient while using the Map Editor.
           You can play, pause and replay the music.
@@ -93,25 +94,17 @@
       <article>
         <h3 class="title">Description</h3>
         <p>
-          In the <strong>Map Editor</strong>, the stage layouts are represented by objects.
+          In the Map Editor, the stage layouts are represented by objects.
           The objects are represented by sprites positioned closely to how the stages look like in action.
         </p>
         <p>
           Each object is placed in different X and Y coordinates.
           The X position can go from between 0 to 15 from left to right, whereas the Y position can go from from 0 to 65535 from top to bottom.
         </p>
-        <p>
-          You can see the Y position numbers on each side of the stage map.
-          The Y position numbers are only visible when at least one object is present on that Y position.
-        </p>
-        <p>
-          When selecting an empty space, you will be granted with a list of object types.
-          You can also select a placed object to change its type or remove it.
-        </p>
       </article>
       <article>
         <h3 class="title">Sprite / ID box toggle</h3>
-        <img class="center" src="img/maps3.png">
+        <img class="center" src="map/3.png">
         <p>
           You can check the ID box of each object by pressing the <strong>&#x229E;</strong> icon.
           The sprites will turn into small colored rectangles with their type ID on them.
@@ -142,20 +135,41 @@
         </p>
       </article>
       <article>
+        <h3 class="title">Object interactions</h3>
+        <p>
+          When selecting an empty grid box, you are granted with a list of object types.
+        </p>
+        <img class="center" src="map/4.png">
+        <p>
+          When selecting an object, you can either remove it or change its type.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Moving objects</h3>
+        <img class="center" src="map/5.png">
+        <p>
+          The moving objects have a set distance that takes 6 grid boxes horizontally.
+          Placing a moving object determines its left position.
+        </p>
+        <p>
+          During stages, their starting positions are random.
+        </p>
+      </article>
+      <article>
         <h3 class="title">Starting point</h3>
-        <img class="center" src="img/maps4.png">
+        <img class="center" src="map/6.png">
         <p>
           <strong>The starting point of the stage is determined by the lowest basic platform placed (ID 0).</strong>
           Any other objects placed below won't be present in the stage.
         </p>
         <p>
           If you place multiple basic platforms at the lowest, the starting point will be set to the platform placed to the rightmost.
-          There is no other way to change the starting point position.
+          There is no way to change the starting point position other than removing the platforms to the right side.
         </p>
       </article>
       <article>
         <h3 class="title">Checkpoints</h3>
-        <img class="center" src="img/maps5.png">
+        <img class="center" src="map/7.png">
         <p>
           Checkpoints must be placed in a specific way to work correctly. Here are the instructions on how to use them:
           <ul>
@@ -184,7 +198,7 @@
           In ACT 1 and 2 stages, the ID 8 object type is the Goal Post and it represents the end of the stage.
           Reach the height of the Goal Post to clear the stage.
         </p>
-        <img class="center" src="img/maps6.png">
+        <img class="center" src="map/8.png">
         <p>
           In ACT 3 stages, the ID 8 object type is the Boss transition.
           When reaching the height of the Boss transition, the playable character is ascending until a certain height.
@@ -200,7 +214,7 @@
       <br id="maps"><h2>Map Options</h2>
       <article>
         <h3 class="title">Stage select menu</h3>
-        <img class="center" src="img/maps7.png">
+        <img class="center" src="map/9.png">
         <p>
           Press the stage number button to access the stage select menu.
         </p>
@@ -221,7 +235,7 @@
             <li><strong>Stage 7</strong>: Bonus Zone</li>
           </ul>
         </p>
-        <img class="center" src="img/maps8.png">
+        <img class="center" src="map/10.png">
         <p>
           If you have modified the stage map layout (by adding, editing or removing an object) without saving before entering the stage select menu, a message shows up to warn you that all unsaved modifications will be lost once you are changing a stage map.
         </p>
@@ -231,18 +245,20 @@
         <p>
           When pressing the <strong>SAVE</strong> option for the first time, you have to select a folder to determine the <strong>SonicJump subfolder</strong> directory, where your modified map files will be saved.
         </p>
-        <img class="center" src="img/maps9.png">
+        <img class="center" src="map/11.png">
         <p>
-          After selecting a folder directory, pressing <strong>SAVE</strong> will ask you save your map as a .bin (map.bin) or .txt file (decoded_map.txt).
+          After selecting a folder directory, you can save your map as a .bin (map.bin) or .txt file (decoded_map.txt).
         </p>
+        <img class="center" src="map/12.png">
         <p>
-          The map files don't overwrite, so anytime you save a map file, it creates another one. So make sure to track down your progress.
+          After selecting a save file format, you have to give the save file a name.
+          If you name the file the same name as another, the map file doesn't overwrite.
         </p>
       </article>
       <article>
         <h3 class="title">LOAD option</h3>
         <p>
-          Anytime you enter the <strong>Map Editor</strong>, it loads the regular game map by default. If you want to check your map, you have to load it.
+          Anytime you enter the Map Editor, it loads the regular game map by default. If you want to check your map, you have to load it.
         </p>
         <p>
           To load your progress, press the <strong>LOAD</strong> option and search for a <strong>map.bin</strong> or <strong>decoded_map.txt</strong> file located in the <strong>SonicJump subfolder</strong>.
@@ -251,7 +267,7 @@
       </article>
       <article>
         <h3 class="title">CLEAR option</h3>
-        <img class="center" src="img/maps10.png">
+        <img class="center" src="map/13.png">
         <p>
           The <strong>CLEAR</strong> option allows you to clear the stage layout.<br>
           <strong>If you clear a map, all unsaved stage layout modifications will be lost.</strong>
@@ -262,10 +278,11 @@
       </article>
       <article>
         <h3 class="title">PLAY option</h3>
-        <img class="center" src="img/maps11.png">
+        <img class="center" src="map/14.png">
         <p>
           After loading or saving your map, you can play and test it by pressing the <strong>PLAY</strong> option.
-          This option will bring you to the Stage Select menu of the game.
+          This option will bring you to the <strong>PLAY GAME</strong> menu.
+          If you have changed the <strong>ACT 1</strong> stage name of a zone, you can see the zone having a different name on the Stage Select menu.
         </p>
         <p>
           Select the corresponding stage to play your modified stage.<br>
@@ -275,7 +292,7 @@
           You can't play a stage map without saving or loading a map first.
           Otherwise, a message pops up stating that you need to save or load your map file before playing.
         </p>
-        <img class="center" src="img/maps12.png">
+        <img class="center" src="map/15.png">
         <p>
           If you have modified the stage map layout (by adding, editing or removing an object) without saving before playing the map, a message shows up to warn you that all unsaved modifications will be lost once you are entering this option.
         </p>
@@ -283,7 +300,7 @@
       <br id="config"><h2>CONFIG menu</h2>
       <article>
         <h3 class="title">Description</h3>
-        <img class="center" src="img/maps13.png">
+        <img class="center" src="map/16.png">
         <p>
           The <strong>CONFIG</strong> menu is where you can change the different settings for your map.
           This menu contains 5 different menus that you can find their usage in this section.
@@ -295,7 +312,7 @@
       </article>
       <article>
         <h3 class="title">Sprites/Backgrounds</h3>
-        <img class="center" src="img/maps14.png">
+        <img class="center" src="map/17.png">
         <p>
           The <strong>Sprites/Backgrounds</strong> menu lets you change the sprites and backgrounds of the stage.
         </p>
@@ -316,7 +333,7 @@
       </article>
       <article>
         <h3 class="title">Custom Music</h3>
-        <img class="center" src="img/maps15.png">
+        <img class="center" src="map/18.png">
         <p>
           The <strong>Custom Music</strong> menu contains a library of music tracks.
           In this menu, you can change the music of the stage, as well as listening to the different available music while using the Map Editor.
@@ -338,7 +355,7 @@
       </article>
       <article>
         <h3 class="title">Text Boxes</h3>
-        <img class="center" src="img/maps16.png">
+        <img class="center" src="map/19.png">
         <p>
           The <strong>Text Boxes</strong> menu lets you add text boxes in the stage.
           The text boxes are initially used to display the tutorial texts while playing as Sonic in <strong>GREEN HILL ZONE ACT 1</strong>.
@@ -346,7 +363,7 @@
         <p>
           Insert text and a stage Y position number to display a text box.
           They must be separated by |.<br>
-          For example: <strong>TEXT1|194|TEXT2|178|TEXT3|156|TEXT4|132</strong>
+          For example: <strong>TEXT1|194|TEXT2|178|TEXT3|156</strong>
         </p>
         <p>
           You can check the platforms on the map and the stage Y position on each side of the map to give you a better idea on where to place the text box appearances.
@@ -357,14 +374,14 @@
         <p>
           If you don't remember the instructions, you can read them by pressing the <strong>INSTRUCTIONS</strong> button to give you a reminder.
         </p>
-        <img class="center" src="img/maps17.png">
+        <img class="center" src="map/20.png">
         <p>
           Once done correctly, reach the stage height position based on the Y position number to display a text box.
         </p>
       </article>
       <article>
         <h3 class="title">Miscellaneous</h3>
-        <img class="center" src="img/maps18.png">
+        <img class="center" src="map/21.png">
         <p>
           The <strong>Miscellaneous</strong> menu lets you change various settings of the stage.
         </p>
@@ -374,6 +391,7 @@
             <li><strong>Life Count</strong>: Set the life counter to start the stage with a specific number of remaining lives (2 by default).</li>
             <li><strong>Stage Name</strong>: Change the name of the stage (zone name by default).</li>
             <li><strong>Act Number</strong>: Change the act number of the stage (1, 2 or 3 by default).</li>
+            <li><strong>Time Gold Medal</strong>: Set the time record to beat for the gold medal in <strong>TIME ATTACK</strong> (from 1 millisecond to 4 minutes).</li>
             <li><strong>Horizontal Wrapping</strong>: When checked, you can bypass one side of the screen to appear to the opposite side during the stage.</li>
             <li><strong>Custom Music</strong>: When checked, the stage will play the selected music from the <strong>Custom Music</strong> menu.</li>
           </ul>
@@ -381,7 +399,7 @@
       </article>
       <article>
         <h3 class="title">User Repository</h3>
-        <img class="center" src="img/maps19.png">
+        <img class="center" src="map/22.png">
         <p>
           The <strong>User Repository</strong> option is used to read the <strong>config.ini</strong> file from the user repository, which contains the name of the user textures and graphics for the maps.
         </p>

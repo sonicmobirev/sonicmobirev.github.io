@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html translate="no">
+  <head><meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modding Projects - Sonic Jump Revival</title>
+    <link rel="icon" type="image/png" href="../img/favicon.png">
+    <link rel="stylesheet" href="../../styles/subsites.css">
+    <link rel="stylesheet" href="../styles.css">
+    <script type="text/javascript" src="../../scripts/subsites.js"></script>
+  </head>
+  <body style="background-image: url('../bg/bg4.gif');">
+    <header>
+      <span class="burger2" id="leftBurger" onclick="leftNav()">&#9776;</span>
+      <div>
+        <a href="../main/updates.html" class="header-top"><span>Updates</span></a>
+        <a href="../main/projects.html" class="header-top active"><span>Projects</span></a>
+        <a href="../main/onlinestages.html" class="header-top"><span>Online Stages</span></a>
+      </div>
+      <div>
+        <a href="../main/manual.html" class="header-bottom"><span>Game Manual</span></a>
+        <a href="../main/museum.html" class="header-bottom"><span>Museum</span></a>
+        <a href="../main/support.html" class="header-bottom"><span>Support</span></a>
+      </div>
+      <a href="../../main/updates.html" class="mobirev" target="_blank"><img src="../../img/mobirev_link.png"></a>
+    </header>
+    <nav id="myLeftNav" class="anchor">
+      <div>
+        <a href="../main/projects.html" class="button">&#8617; BACK</a>
+        <a href="#translation" onclick="closeNav()" class="button">Game Translation</a>
+        <a href="#characters" onclick="closeNav()" class="button">Playable Characters</a>
+        <a href="#soundtracks" onclick="closeNav()" class="button">Soundtracks</a>
+        <a href="#event" onclick="closeNav()" class="button">Event Making</a>
+      </div>
+    </nav>
+    <section onclick="closeNav()" class="color4">
+      <h1>Modding Projects</h1>
+      <br id="translation"><h2>Game Translation</h2>
+      <article>
+        <h3 class="title">Description</h3>
+        <p>
+          If you want to help for the translation, either by adding new languages or even correcting probable grammar/verbal inconsistencies, you can find the .json files to translate located in the <strong>res/raw</strong> folder.
+        </p>
+        <p>
+          Here are the available languages in the game with their corresponding file names:<br>
+          <ul>
+            <li><strong>English</strong> (lang.json)</li>
+            <li><strong>French</strong> (fr.json)</li>
+            <li><strong>Italian</strong> (it.json)</li>
+            <li><strong>German</strong> (de.json)</li>
+            <li><strong>Spanish</strong> (es.json)</li>
+            <li><strong>Portuguese</strong> (pt.json)</li>
+            <li><strong>Brazilian Portuguese</strong> (br.json)</li>
+            <li><strong>Russian</strong> (ru.json)</li>
+            <li><strong>Ukrainian</strong> (uk.json)</li>
+            <li><strong>Japanese</strong> (jp.json)</li>
+            <li><strong>Simplified Chinese</strong> (ch.json)</li>
+          </ul>
+        </p>
+        <p>You can work on other languages of your preferences. However, some languages may only be verified by your own responsibility.</p>
+      </article>
+      <article>
+        <h3 class="title">J2ME fonts</h3>
+        <p>
+          If your language uses the latin or cyrillic alphabet, the letters may be compatible with the J2ME fonts.
+          However, language-exclusive letters are not present outside of the already available languages.
+        </p>
+        <p>
+          If you want to display new letters, you need to modify the <strong>font.png</strong> sprite sheet in the <strong>resource/raw</strong> folder and the <strong>Game_Draw.java</strong> file.
+          In the <strong>Game_Draw.java</strong> file, the methods taking care of the J2ME fonts are <strong>ClivePrintJ2ME()</strong>, <strong>tinyprintJ2ME()</strong> and <strong>hugeprintJ2ME()</strong>.
+        </p>
+        <img src="img/j2me.PNG" class="center">
+        <p>
+          If you don't want your language to use the J2ME font option, you need to update the <strong>(flags == 1)</strong> condition in the <strong>J2MEFonts()</strong> method by adding a <strong>CurrentL.equals()</strong> invocation with the language prefix in it.
+        </p>
+      </article>
+      <br id="characters"><h2>Playable Characters</h2>
+      <article>
+        <h3 class="title">Description</h3>
+        <p>
+          If you want to add more playable characters, you can do so by adding custom ones in the <strong>assets/player</strong> folder.
+          The game automatically recognizes the new added custom characters!
+        </p>
+        <p>
+          To play as a custom character, you need to unlock all the main characters.
+          When Shadow is unlocked, all custom characters are unlocked as well.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Assets/player folder</h3>
+        <p>
+          In the <strong>assets/player</strong> folder are multiple folders representing the different playable characters (SONIC, TAILS, KNUCKLES, AMY and SHADOW).
+          The character names are displayed in the character select section of the <strong>PLAY GAME</strong> menu using the folder names.
+          Each folder contains character sprites and a config.ini file.
+        </p>
+        <p>
+          There are multiple types of character sprites, such as the ones used during gameplay, the Goal Post, the life icon.
+          The <strong>portrait</strong> sprite is used for the character select section of the <strong>PLAY GAME</strong> menu.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Config.ini</h3>
+        <p>The config.ini file contains important information for the playable character to be displayed correctly.</p>
+        <p>
+          <strong>SCALE:</strong><br>
+          Set the sprites size (1 by default).
+          This type was used to display Tails in Sonic Jump Anniersary (v2), before the character sprite manipulation was resolved.
+        </p>
+        <p>
+          <strong>TYPE:</strong><br>
+          Give the playable character the same abilities as one of the main characters.
+          For example: if the type is set to <strong>knuckles</strong>, this character will have the same abilities as Knuckles.
+        </p>
+        <p>
+          <strong>RU/UK/CH:</strong><br>
+          Set the Russian/Ukranian/Chinese name of the character when playing the game in the Russian/Ukranian/Chinese language.
+        </p>
+        <p>
+          <strong>GAMEPLAY SPRITES:</strong><br>
+          Set the character sprite positions during gameplay.
+          The Sonic sprite position are all set to 0, as the game is designed for exclusively positioning Sonic sprites in mind.
+        </p>
+        <p>
+          <strong>DISABLE SPRITE IN EFFECT:</strong><br>
+          When set to true, the <strong>ball</strong> sprites are disabled when the <strong>effect</strong> sprites are in use during the Super Jump.
+        </p>
+        <p>There are other hidden types mentioned in the source code, but they are officially unused.</p>
+      </article>
+      <br id="soundtracks"><h2>Soundtracks</h2>
+      <article>
+        <h3 class="title">Description</h3>
+        <p>
+          If you want to add more soundtracks, you can do so by adding custom ones in the <strong>assets/music</strong> folder.
+          The game automatically recognizes the new added custom soundtracks!
+        </p>
+        <p>
+          The <strong>AIRPLAY (OGG)</strong> soundtrack is located in the <strong>resource/raw</strong> folder alongside the sound effects.
+          But in the <strong>assets/music</strong> folder are multiple folders representing the other soundtracks (<strong>2005</strong>, <strong>FEVER</strong> and <strong>PRO</strong>).
+          Each folder contains mutliple music tracks.
+        </p>
+        <p>
+          The soundtracks are displayed in the <strong>SOUNDTRACK</strong> options menu and the Sound Test.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Tune files</h3>
+        <p>
+          Here are all the tune files you need for the soundtrack to be complete:
+          <ul>
+            <li><strong>tune01: Menus</strong></li>
+            <li><strong>tune04: Stage Start</strong></li>
+            <li><strong>tune05: Stage Clear</strong></li>
+            <li><strong>tune08: Stage Fail</strong></li>
+            <li><strong>tune11: Green Hill Zone</strong></li>
+            <li><strong>tune12: Blue Sky Zone</strong></li>
+            <li><strong>tune13: Mechanical Zone</strong></li>
+            <li><strong>tune14: Mountain Zone</strong></li>
+            <li><strong>tune15: Jungle Zone</strong></li>
+            <li><strong>tune16: Cosmic Zone</strong></li>
+            <li><strong>tune17: Story Ending</strong></li>
+            <li><strong>tune18: Cutscenes</strong></li>
+          </ul>
+        </p>
+        <p>
+          The game supports <strong>.mid</strong>, <strong>.ogg</strong>, <strong>.mp3</strong> and <strong>.m4a</strong> files.
+        </p>
+        <p>
+          You can also add a music track for each act.
+          To do so, add <strong>-2</strong> (for <strong>ACT 2</strong> stages) and <strong>-3</strong> (for <strong>ACT 3</strong> stages) at the end of the stage file name.
+          For example: <strong>tune11-2</strong> is the music track for <strong>Green Hill Zone Act 2</strong>.
+          The <strong>PRO</strong> soundtrack takes advantage of this feature.
+        </p>
+      </article>
+      <br id="event"><h2>Event Making</h2>
+      <article>
+        <p>If you are interested on making new events for the game, you can make additional content for the event ideas.</p>
+        <p>
+          In the <strong>assets</strong> folder of the extracted game, you can find similar looking images with a date prefix on their name.
+          For example: <strong>131073.png</strong> is the background image for Green Hill Zone, whereas <strong style="color: cyan;">131073_dec25.png</strong> is its <strong style="color: cyan;">Christmas event</strong> version and <strong style="color: orange;">131073_oct31.png</strong> is its <strong style="color: orange;">Halloween event</strong> version.
+        </p>
+        <p>
+          Here are the available events in the game and their date prefix:
+          <ul><strong>
+            <li>jun23: Sonic's birthday</li>
+            <li>oct31: Halloween</li>
+            <li>dec25: Christmas</li>
+          </strong></ul>
+        </p>
+        <p>If you want to share your event ideas or want to make other ideas for new events, you can contact <strong>Furrican</strong> via the <a href="../support/contact.html"><strong>Contact</strong></a> page.</p>
+      </article>
+    </section>
+    <footer>
+      <br><hr>
+      <p>
+        <strong>
+          Original game ©SEGA CORPORATION.<br>
+          ©AIRPLAY/SEGA CORPORATION, 2005, 2007, 2011. All rights reserved.<br>
+          SONIC JUMP, Sonic the Hedgehog and all related characters are registered trademarks of SEGA CORPORATION.
+        </strong>
+      </p>
+      <div></div>
+    </footer>
+  </body>
+</html>

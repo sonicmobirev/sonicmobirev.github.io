@@ -34,8 +34,14 @@
     <section onclick="closeNav()" class="color4">
       <h1>Modding Instructions</h1>
       <article>
-        <p>Welcome to the <strong>Projects</strong> page!</p>
-        <p>If you want to give help to the Sonic Jump Revival project or want to work on your own mod, this page is for you!</p>
+        <p>This page contains the instructions on how to mod an Android application and which tools you need.</p>
+        <p>
+          This page doesn't explain how to use Android Studio, due to a lack of experience.
+          If you know how to mod an Android application using Android Studio, please contact <strong>Furrican</strong> via the <a href="../support/contact.html"><strong>Contact</strong></a> page.</p>
+        </p>
+        <p>
+          To learn how to use the Mod Loader, check out the <a href="../manual/otherextras.html#modloader"><strong>Other Extras</strong></a> manual.
+        </p>
       </article>
       <br id="software"><h2>Software Tools</h2>
       <article>
@@ -100,16 +106,15 @@
         </p>
         <p>
           <strong>ANDROID MANIFEST & APKTOOL FILES:</strong><br>
-          While Sketchware Pro is a great application for building .apk files, it has some issue such as:
+          While Sketchware Pro is a great application for building .apk files, it has some issues:
           <ul>
+            <li type="1">If you want to use mipmap icons for your application, Sketchware Pro doesn't support them.</li>
             <li type="1">Sketchware Pro doesn't let you set any version numbers you want. You can only set 2 numbers (MAJOR.MINOR).</li>
-            <li type="1">If you want to use mipmap icons for your application, Sketchware Pro doesn't support it.</li>
-            <li type="1">After installing and opening the application, exiting the application doesn't let you exit and instead resets the application.</li>
           </ul>
         </p>
         <p>
-          Because Sketchware Pro has multiple issues regarding .apk file building, there are 2 special files in the source code: The <strong>AndroidManifest.xml</strong> and the <strong>apktool.yml</strong> file.
-          The AndroidManifest.xml is especially useful to mitigate the exiting application problem.
+          Because of these issues, the .swb source code comes with 2 special files:
+          <strong>AndroidManifest.xml</strong> to display the mipmap application icon and <strong>apktool.yml</strong> to change the version number.
         </p>
       </article>
       <br id="sketchware"><h2>Using Sketchware Pro</h2>

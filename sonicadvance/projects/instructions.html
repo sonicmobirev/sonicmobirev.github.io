@@ -36,13 +36,17 @@
       <a href="../main/projects.html" class="button">&#8617; BACK</a>
       <a href="#software" onclick="closeNav()" class="button">Software Tools</a>
       <a href="#sourcecode" onclick="closeNav()" class="button">Source Code</a>
+      <a href="#modloader" onclick="closeNav()" class="button">Using the Mod Loader</a>
       <a href="#sketchware" onclick="closeNav()" class="button">Using Sketchware Pro</a>
     </nav>
     <section onclick="closeNav()" class="color3">
       <h1>Modding Instructions</h1>
       <article>
-        <p>Welcome to the <strong>Projects</strong> page!</p>
-        <p>If you want to give help to the Sonic Advance Mobirev project or want to work on your own mod, this page is for you!</p>
+        <p>This page contains the instructions on how to mod an Android application and which tools you need.</p>
+        <p>
+          This page doesn't explain how to use Android Studio, due to a lack of experience.
+          If you know how to mod an Android application using Android Studio, please contact <strong>Furrican</strong> via the <a href="../support/contact.html"><strong>Contact</strong></a> page.</p>
+        </p>
       </article>
       <br id="software"><h2>Software Tools</h2>
       <article>
@@ -107,16 +111,64 @@
         </p>
         <p>
           <strong>ANDROID MANIFEST & APKTOOL FILES:</strong><br>
-          While Sketchware Pro is a great application for building .apk files, it has some issue such as:
+          While Sketchware Pro is a great application for building .apk files, it has some issues:
           <ul>
+            <li type="1">If you want to use mipmap icons for your application, Sketchware Pro doesn't support them.</li>
             <li type="1">Sketchware Pro doesn't let you set any version numbers you want. You can only set 2 numbers (MAJOR.MINOR).</li>
-            <li type="1">If you want to use mipmap icons for your application, Sketchware Pro doesn't support it.</li>
-            <li type="1">After installing and opening the application, exiting the application doesn't let you exit and instead resets the application.</li>
           </ul>
         </p>
         <p>
-          Because Sketchware Pro has multiple issues regarding .apk file building, there are 2 special files in the source code: The <strong>AndroidManifest.xml</strong> and the <strong>apktool.yml</strong> file.
-          The AndroidManifest.xml is especially useful to mitigate the exiting application problem.
+          Because of these issues, the .swb source codes come with 2 special files:
+          <strong>AndroidManifest.xml</strong> to display the mipmap application icon and <strong>apktool.yml</strong> to change the version number.
+        </p>
+      </article>
+      <br id="modloader"><h2>Using the Mod Loader</h2>
+      <article>
+        <h3 class="title">Description</h3>
+        <img src="img/mod0.png" class="center">
+        <p>
+          The Mod Loader is a feature that allows users to load their mods directly into the game.
+          This is a great feature to let users modding the game in case they don't have access to modding applications.
+          This page explains how to use the Mod Loader.
+        </p>
+        <p>
+          If you encounter glitches or other problems with the <strong>Mod Loader</strong>, some of your answers can be found in the <a href="../support/questions.html#modloader"><strong>Q&A Page</strong></a>.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Mod content</h3>
+        <p>
+          Before using the Mod Loader, you need a .zip file containing the content of your mod.
+          In a .zip file contains 2 folders (assets and res) and a config.ini file.
+          You can make modifications to the content in the folders, but make sure that the config.ini file is present alongside the folders.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Moving and extracting the mod</h3>
+        <p>
+          Once your mod content is ready, place the 2 folders and the config.ini file in a folder and zip it in a .zip file.
+        </p>
+        <p>
+          For your mod to be selectable in the Mod Loader, you need to move and extract the .zip file in the <strong>Android/ media/ io.github.sonicmobirev.sonicadvance/ mods</strong> folder location.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Mod Loader menu and reboot</h3>
+        <img src="img/mod1.png" class="center">
+        <p>
+          While entering the Mod Loader menu, you will see one or multiple game state option(s).
+          When using the Mod Loader for the first time, selecting your mod makes the game performing a decompilation of your mod.
+          Once the decompilation is over, the game closes automatically.
+        </p>
+        <p>
+          The <strong>Default</strong> state option is used to bring the game back to its original form when a mod is loaded.
+          The mod state option is displayed in the menu with your name of the mod folder.
+          After loading a mod, a new option with the .jar prefix is available in the Mod Loader menu.
+          This new option allows you to load the mod without decompiling the mod content.
+        </p>
+        <p>
+          After loading a mod, it is preserved into the game.
+          So anytime you open the Sonic Advance application, your mod is always active.
         </p>
       </article>
       <br id="sketchware"><h2>Using Sketchware Pro</h2>

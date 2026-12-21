@@ -32,22 +32,11 @@
       </div>
       <a href="../../index.html" class="mobirev" target="_blank"><img src="../../img/mobirev_link.png"></a>
     </header>
-    <nav class="mainmenu" id="myLeftNav">
-      <div class="flex-row navbutton">
-        <img src="../btn/btn_a.gif" class="b-char"><a href="../main/updates.html" class="button">Updates</a>
-      </div>
-      <div class="flex-row navbutton">
-        <img src="../btn/btn_b.gif" class="b-char"><a href="../main/projects.html" class="button">Projects</a>
-      </div>
-      <div class="flex-row navbutton">
-        <img src="../btn/btn_c.gif" class="b-char"><a href="../main/hints.html" class="button">Tips & Hints</a>
-      </div>
-      <div class="flex-row navbutton">
-        <img src="../btn/btn_d.gif" class="b-char"><a href="../main/museum.html" class="button">Museum</a>
-      </div>
-      <div class="flex-row navbutton">
-        <img src="../btn/btn_e.gif" class="b-char"><a href="../main/support.html" class="button-active">Support</a>
-      </div>
+    <nav id="myLeftNav" class="anchor">
+      <a href="../main/support.html" class="button">&#8617; BACK</a>
+      <a href="#asked" onclick="closeNav()" class="button">Frequently Asked</a>
+      <a href="#extra" onclick="closeNav()" class="button">Extra Questions</a>
+      <a href="#modloader" onclick="closeNav()" class="button">Mod Loader</a>
     </nav>
     <section onclick="closeNav()" class="color4">
       <h1>Q&A Page</h1>
@@ -55,36 +44,31 @@
         <p>If you want to ask questions about Sonic Advance Mobirev and game modding, you may find the answers that you are looking for in this page!</p>
         <p><strong>Select a question to showcase the answer.</li></ul></strong></p>
       </article>
-      <br id="asked"><h2>Frequently Asked Questions</h2>
+      <br id="asked"><h2>Frequently Asked</h2>
       <article>
         <a class="question" onclick="toggleText(0)" id="button0">
           <span id="arrow0" style="rotate: 0deg;">&#10148;</span>
-          Why does the game have a terrible frame rate?
+          Why can't I install the game?
         </a>
         <div id="answer0" class="answer" style="display: none;">
           <p>
-            The game is actually intended to run at such a low frame rate. This is not a glitch, nor a performance issue.<br>
-            For more information, check out the <a href="../projects/60fps.html"><strong>Project 60fps</strong></a> page.
+            Because the game is designed for older Android devices, you may encounter an "Unsafe app blocked" message from Google Play Protect.
+            This message is meant for blocking unsafe applications to prevent anyone from receiving malware on their Android devices.
+            When this occurs, press "Install anyway" to proceed.
+          </p>
+          <img src="../../img/install.png" class="center">
+          <p>
+            <strong>It is recommended to install the game offline</strong> to prevent Google Play Protect from checking the game application.
+          </p>
+          <p>
+            If the problem still persists, contact <strong>Furrican</strong> via the <strong>Contact</strong> page.
           </p>
         </div>
         <a class="question" onclick="toggleText(1)" id="button1">
           <span id="arrow1" style="rotate: 0deg;">&#10148;</span>
-          Why can't I install the game?
-        </a>
-        <div id="answer1" class="answer" style="display: none;">
-          <p>
-            Because the game is designed for older Android devices, you may encounter an "Unsafe app blocked" message. When this occurs, press "Install anyway" to proceed.
-          </p>
-          <img src="../../img/install.png" class="center">
-          <p>
-            If the problem still persists, contact <strong>Furrican</strong> via the <a href="contact.html"><strong>Contact</strong></a> page.
-          </p>
-        </div>
-        <a class="question" onclick="toggleText(2)" id="button2">
-          <span id="arrow2" style="rotate: 0deg;">&#10148;</span>
           Is Sonic Advance Mobirev safe?
         </a>
-        <div id="answer2" class="answer" style="display: none;">
+        <div id="answer1" class="answer" style="display: none;">
           <p>
             Yes. Like many Sonic fangames, this game does not contain any malware or other malicious programs whatsoever.
           </p>
@@ -92,20 +76,20 @@
             However, if your antivirus says otherwise, it's most likely a false alarm.
           </p>
         </div>
-        <a class="question" onclick="toggleText(3)" id="button3">
-          <span id="arrow3" style="rotate: 0deg;">&#10148;</span>
+        <a class="question" onclick="toggleText(2)" id="button2">
+          <span id="arrow2" style="rotate: 0deg;">&#10148;</span>
           Can I play Sonic Advance Mobirev on PC?
         </a>
-        <div id="answer3" class="answer" style="display: none;">
+        <div id="answer2" class="answer" style="display: none;">
           <p>
             Of course. To do so, you need an Android emulator (like BlueStacks).
           </p>
         </div>
-        <a class="question" onclick="toggleText(4)" id="button4">
-          <span id="arrow4" style="rotate: 0deg;">&#10148;</span>
+        <a class="question" onclick="toggleText(3)" id="button3">
+          <span id="arrow3" style="rotate: 0deg;">&#10148;</span>
           When will the Tiny Chao Garden come out?
         </a>
-        <div id="answer4" class="answer" style="display: none;">
+        <div id="answer3" class="answer" style="display: none;">
           <p>
             There are no plans on adding the Tiny Chao Garden from the original GBA version.
           </p>
@@ -143,15 +127,17 @@
         </div>
         <a class="question" onclick="toggleText(12)" id="button12">
           <span id="arrow12" style="rotate: 0deg;">&#10148;</span>
-          The game stops working while playing. What can I do?
+          I encounter a glitch in the game. What can I do?
         </a>
         <div id="answer12" class="answer" style="display: none;">
           <p>
-            If the game stays on the a black screen before starting a stage, that means the game is actually taking more time to load, most likely due to your Android device being weaker in performance.<br>
-            Because of the new sound system in place, the game may load longer than expected, even with the tips screen option turned off.
+            Because of the transition to 60-120fps, the game physics and animations may not be perfect and leads you to unexpected results during gameplay.
           </p>
           <p>
-            If the game soft-locks at a certain point, please report this issue to <strong>Furrican</strong> via the <strong>Contact</strong> menu.
+            If you encounter a glitch during gameplay, please report this issue to <strong>Furrican</strong> via the <strong>Contact</strong> menu.
+          </p>
+          <p>
+            If you want to improve the game physics yourself, you can check the <a href="../projects/modding.html#physics"><strong>Physics Improvement</strong></a> section.
           </p>
         </div>
         <a class="question" onclick="toggleText(13)" id="button13">
@@ -174,6 +160,57 @@
           <p>
             Sonic Advance Mobirev is using the Chinese version of the Android port of Sonic Advance. <strong>This version was published by a Chinese mobile service named eGame</strong> (爱游戏).<br>
             This version was chosen since the <strong>MOST Mods</strong> release (v3.0.0), as it features an external link option in the main menu, which allows to link the game to a website.
+          </p>
+        </div><br>
+      </article>
+      <br id="modloader"><h2>Mod Loader</h2>
+      <article>
+        <a class="question" onclick="toggleText(20)" id="button20">
+          <span id="arrow20" style="rotate: 0deg;">&#10148;</span>
+          Why can't I access the Mod Loader?
+        </a>
+        <div id="answer20" class="answer" style="display: none;">
+          <p>
+            When a mod content is not present in the <strong>Android/ media/ io.github.sonicmobirev.sonicadvance/ mods</strong> folder location, the Mod Loader displays a message that you need to put a mod content in this location.
+          </p>
+          <p>
+            The Mod Loader doesn't work on Android versions lower than 5.0 (API 21).
+          </p>
+        </div>
+        <a class="question" onclick="toggleText(21)" id="button21">
+          <span id="arrow21" style="rotate: 0deg;">&#10148;</span>
+          After reloadind the game, I receive an error message. What can I do?
+        </a>
+        <div id="answer21" class="answer" style="display: none;">
+          <p>
+            The Mod Loader might be very risky to use if you don't pay attention to the structure of your content.
+          </p>
+          <p>
+            Make sure that the config.ini file is inside your mod folder.
+            If you are modifying .java code, make sure to test your mod outside of the Mod Loader before using it.
+          </p>
+          <p>
+            The error log may happen due to unexpected results.
+            If the game doesn't run correctly, wait for 25 seconds for a message to show up.
+            This message asks you if you want to reload the game back to its Default state.
+          </p>
+          <p>
+            If the problem persists, you can contact <strong>Furrican</strong> via the <strong>Contact</strong> menu.
+          </p>
+        </div>
+        <a class="question" onclick="toggleText(22)" id="button22">
+          <span id="arrow22" style="rotate: 0deg;">&#10148;</span>
+          How to make sure that my mod works?
+        </a>
+        <div id="answer22" class="answer" style="display: none;">
+          <p>
+            The best solution to test your mod is by using the source code of Sonic Jump Revival.
+          </p>
+          <p>
+            First, download the source via the <a href="../main/projects.html"><strong>Projects</strong></a> page.
+            Then, place your content inside the source code (where the <strong>assets</strong> and <strong>java</strong> folders are located).
+            Finally, recompile the game using <strong>Android Studio</strong> or <strong>Sketchware Pro</strong>.
+            If the program displays an error message, this is because you have made a mistake in your code.
           </p>
         </div><br>
       </article>

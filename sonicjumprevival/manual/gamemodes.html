@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html translate="no">
+  <head><meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Modes & Menus - Sonic Jump Revival</title>
+    <link rel="icon" type="image/png" href="../img/favicon.png">
+    <link rel="stylesheet" href="../../styles/subsites.css">
+    <link rel="stylesheet" href="../styles.css">
+    <script type="text/javascript" src="../../scripts/subsites.js"></script>
+  </head>
+  <body style="background-image: url('../bg/bg4.gif');">
+    <header>
+      <span class="burger2" id="leftBurger" onclick="leftNav()">&#9776;</span>
+      <div>
+        <a href="../main/updates.html" class="header-top"><span>Updates</span></a>
+        <a href="../main/projects.html" class="header-top"><span>Projects</span></a>
+        <a href="../main/onlinestages.html" class="header-top"><span>Online Stages</span></a>
+      </div>
+      <div>
+        <a href="../main/manual.html" class="header-bottom active"><span>Game Manual</span></a>
+        <a href="../main/museum.html" class="header-bottom"><span>Museum</span></a>
+        <a href="../main/support.html" class="header-bottom"><span>Support</span></a>
+      </div>
+      <a href="../../main/updates.html" class="mobirev" target="_blank"><img src="../../img/mobirev_link.png"></a>
+    </header>
+    <nav id="myLeftNav" class="anchor">
+      <div>
+        <a href="../main/manual.html" class="button">&#8617; BACK</a>
+        <a href="#story" onclick="closeNav()" class="button">STORY MODE</a>
+        <a href="#timeattack" onclick="closeNav()" class="button">TIME ATTACK</a>
+        <a href="#arcade" onclick="closeNav()" class="button">ARCADE MODE</a>
+        <a href="#records" onclick="closeNav()" class="button">RECORDS menus</a>
+        <a href="#options" onclick="closeNav()" class="button">OPTIONS menus</a>
+        <a href="#others" onclick="closeNav()" class="button">Other menus</a>
+      </div>
+    </nav>
+    <section onclick="closeNav()" class="color4">
+      <h1>Game Modes & Menus</h1>
+      <article>
+        <p>
+          This page contains instructions of the different game modes and menus.
+        </p>
+      </article>
+      <br id="story"><h2>STORY MODE</h2>
+      <article>
+        <h3 class="title">Description</h3>
+        <img src="img/game0.png" class="center">
+        <p>
+          The <strong>STORY MODE</strong> is the original game mode, where you make progress in the game and watch the game story via cutscenes (only when playing as Sonic, Tails or Knuckles).
+        </p>
+        <p>
+          This game mode is also where you can unlock the other playable characters by clearing zones.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Stage Select menu</h3>
+        <img src="img/game1.png" class="center">
+        <p>
+          Choosing <strong>STORY MODE</strong> leads you to the Stage Select menu with the stages you have unlocked and Chaos Emerald shards you have collected of each act.
+        </p>
+        <p>Collect the first 6 Chaos Emeralds to unlock the <strong>BONUS ZONE</strong>.</p>
+      </article>
+      <article>
+        <h3 class="title">During gameplay</h3>
+        <img src="img/game2.png" class="center">
+        <p>
+          <strong>INTERFACE:</strong><br>
+          The HUD interface contains the number of rings, lives, time and points.
+          The time has a slow clock speed and only calculates in seconds and minutes.
+        </p>
+        <p>
+          <strong>LIVES & GAME OVER:</strong><br>
+          In <strong>STORY MODE</strong>, you have a limited number of lives, but you earn an extra life by collecting 50 or 100 rings.
+          When you lose a life, you lose all your points you have accumulated during the stage.
+          If you lose all your lives, the game is over and you have the choice to either retry the stage, or go back to the Stage Select menu or the <strong>MAIN MENU</strong>.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">RESULTS screen</h3>
+        <img src="img/game3.png" class="center">
+        <p>
+          While clearing a stage, you are granted with the <strong>RESULTS</strong> screen.
+          The game calculates the total score based on the points you have accumulated, the rings you have collected and the time spent during the stage.
+        </p>
+        <p>
+          If you have cleared the stage with at least 50 rings, you earn a Chaos Emerald shard.
+          Collect all 3 shards in the zone to form a complete Chaos Emerald.
+        </p>
+      </article>
+      <br id="timeattack"><h2>TIME ATTACK</h2>
+      <article>
+        <h3 class="title">Description</h3>
+        <p>
+          The <strong>TIME ATTACK</strong> is the game mode where race against the clock in the stages you have unlocked to earn medals based on your time records.
+        </p>
+        <p>
+          Beat the required best time record of each stage to get all gold medals.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Stage Select menu</h3>
+        <img src="img/game4.png" class="center">
+        <p>
+          Choosing <strong>TIME ATTACK</strong> leads you to the Stage Select menu with the stages you have unlocked and medals you have collected based on your best time record of each act.
+          Next to the stage selection may feature a medal (<strong style="color: salmon">BRONZE</strong>, <strong style="color: silver">SILVER</strong> and <strong style="color: gold">GOLD</strong>) based on the required time record you have beaten.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">During gameplay</h3>
+        <img src="img/game5.png" class="center">
+        <p>
+          <strong>INTERFACE:</strong><br>
+          The HUD interface contains the number of rings, stage time and the time record with its corresponding medal.
+          The stage time has a near-accurate clock speed.
+        </p>
+        <p>
+          <strong>TIME RECORDS & MEDALS:</strong><br>
+          In each stage, there are 3 time records based on the <strong style="color: gold">GOLD</strong>, <strong style="color: silver">SILVER</strong> and <strong style="color: salmon">BRONZE</strong> medal.
+          The <strong style="color: gold">GOLD</strong> medal has a specific time record, whereas the <strong style="color: silver">SILVER</strong> and <strong style="color: salmon">BRONZE</strong> medal has a time record twice and thrice longer respectively.
+          If the stage time bypasses a time record, the interface displays the inferior time record.
+          If the stage time bypasses all 3 time records, the time record medal is gone and you can't earn a medal at the end of this stage progression.
+        </p>
+        <p>
+          <strong>LOSING:</strong><br>
+          The stage time doesn't reset when you lose a life.
+          So make sure not to fail if you want the get the gold medal!
+        </p>
+      </article>
+      <article>
+        <h3 class="title">RECORDS screen</h3>
+        <img src="img/game6.png" class="center">
+        <p>
+          While clearing a stage, you are granted with the <strong>RECORDS</strong> screen.
+          This screen showcases the 3 best time records.
+          Next to the record may feature a medal (<strong style="color: salmon">BRONZE</strong>, <strong style="color: silver">SILVER</strong> and <strong style="color: gold">GOLD</strong>) based on the required time record you have beaten.
+        </p>
+      </article>
+      <br id="arcade"><h2>ARCADE MODE</h2>
+      <article>
+        <h3 class="title">Description</h3>
+        <img src="img/game7.png" class="center">
+        <p>
+          The goal of <strong>ARCADE MODE</strong> is to clear all the stages in one setting within a 60 minute-limit.
+          This mode is only accessible after unlocking all 21 stages in <strong>STORY MODE</strong>.
+        </p>
+        <p>
+          In <strong>ARCADE MODE</strong>, you can't change characters between stages.
+          You can only play with the selected character from the beginning.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">During gameplay</h3>
+        <img src="img/game8.png" class="center">
+        <p>
+          <strong>INTERFACE:</strong><br>
+          The HUD interface contains the number of rings, time, total points and current stage points.
+          The stage time has a near-accurate clock speed.
+        </p>
+        <p>
+          <strong>LOSING:</strong><br>
+          When you lose a life, you lose all your points you have accumulated during the stage.
+          The total points counter stays intact.
+          Also, the time doesn't reset at all.
+          Therefore, you have to be careful of the time when it's about to run out.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">RESULTS screen</h3>
+        <img src="img/game9.png" class="center">
+        <p>
+          While clearing a stage, you are granted with the <strong>RESULTS</strong> screen.
+          The game calculates the total score based on the points you have accumulated and the rings you have collected.
+        </p>
+        <p>
+          When entering the next stage, the total score shown in the <strong>RESULTS</strong> screen adds to the total points counter of the interface.
+        </p>
+      </article>
+      <br id="records"><h2>RECORDS menus</h2>
+      <article>
+        <h3 class="title">Description</h3>
+        <img src="img/game10.png" class="center">
+        <p>
+          The <strong>RECORDS</strong> menu lets you check your best records.
+          Each game mode has their own records menu.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">HIGH SCORES</h3>
+        <img src="img/game11.png" class="center">
+        <p>
+          The <strong>HIGH SCORES</strong> menu contains your best records from <strong>STORY MODE</strong> based on the number of points you have accumulated.
+        </p>
+        <p>
+          This menu has multiple pages representing each stage and each stage has 3 records.
+          The medals represent the position number.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">TIME ATTACK</h3>
+        <img src="img/game12.png" class="center">
+        <p>
+          The <strong>TIME ATTACK</strong> menu contains your best time records from the game mode of the same name.
+        </p>
+        <p>
+          This menu has multiple pages representing each stage and each stage has 3 time records.
+          Next to the record may feature a medal (<strong style="color: salmon">BRONZE</strong>, <strong style="color: silver">SILVER</strong> and <strong style="color: gold">GOLD</strong>) based on the required time record you have beaten.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">ARCADE MODE</h3>
+        <img src="img/game13.png" class="center">
+        <p>
+          The <strong>ARCADE MODE</strong> menu contains your best records from the game mode of the same name.
+        </p>
+        <p>
+          The <strong>ARCADE MODE</strong> has 2 records: <strong>TIME</strong> and <strong>SCORE</strong>.
+          You can replay this mode another time to beat one of the 2 records.
+        </p>
+      </article>
+      <br id="options"><h2>OPTIONS menus</h2>
+      <article>
+        <h3 class="title">Description</h3>
+        <img src="img/game14.png" class="center">
+        <p>
+          The <strong>OPTIONS</strong> menu lets you set the different available options.
+          Here is the list of the available options :
+          <ul>
+            <li><strong>SOUND</strong>: Toggle the sound ON or OFF.</li>
+            <li><strong>SOUNDTRACK</strong>: Change the game soundtrack.</li>
+            <li><strong>VIBRATE</strong>: Toggle your device vibration ON or OFF.</li>
+            <li><strong>VIRTUAL PAD</strong>: Change the character movement controls. ON to use the arrow icons and OFF to use the gyroscope controls.</li>
+            <li><strong>FPS</strong>: Change the frame rate to 50.0, 16.7 or 33.3 fps.</li>
+            <li><strong>GRAPHICS</strong>: Change the game graphics (more information on its section below).</li>
+            <li><strong>LANGUAGE</strong>: Change the language.</li>
+            <li><strong style="color: yellow">RESET MAPS</strong>: Reset the game maps back to their original forms (only accessible when a custom map is loaded).</li>
+            <li><strong>RESET GAME</strong>: Reset your game data and progression.</li>
+          </ul>
+        </p>
+        <p>
+          In the pause menu, only the <strong>SOUND</strong>, <strong>VIBRATE</strong>, <strong>VIRTUAL PAD</strong> and <strong>FPS</strong> options are available.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">GRAPHICS option</h3>
+        <img src="img/game15.png" class="center">
+        <p>The <strong>GRAPHICS</strong> option is a sub-menu containing different options related to the game graphics.</p>
+        <p>
+          <strong>VIRTUAL PAD:</strong><br>
+          Change the style of the virtul pad (<strong>DEFAULT</strong> or <strong>S40</strong>).
+          The <strong>S40</strong> option makes the virtual pad look like the one in the Nokia S40 version of Sonic Jump.
+          The virtual pad is also displayed on screen to showcase the selected style.
+        </p>
+        <p>
+          <strong>FONTS:</strong><br>
+          Change the style of the text fonts (<strong>DEFAULT</strong> or <strong>J2ME</strong>).
+          The <strong>J2ME</strong> option makes the text look like the one from most J2ME versions of Sonic Jump.
+          Additionally, the text during cutscenes animates when this option is set to <strong>J2ME</strong>.
+          This option does not affect every type of text if the language is set to Japanese or Chinese.
+        </p>
+        <p>
+          <strong>ANTI-ALIASING:</strong><br>
+          Toggle the anti-aliasing ON or OFF.
+          When turned ON, the game graphics look smooth (recommended for low screen resolutions).
+          When turned OFF, the game graphics look pixelated (recommended for taking screenshots).
+        </p>
+        <p>
+          <strong>CRT:</strong><br>
+          Toggle the CRT filter ON or OFF.
+          When turned ON, you can set between 2 CRT filters.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Function key shortcuts</h3>
+        <p>
+          You can also change some options by pressing one of the function keys on your keyboard.
+          Here is the list of the function keys:
+          <ul>
+            <li><strong>[F2]</strong>: Change the <strong>VIRTUAL PAD</strong> graphics option.</li>
+            <li><strong>[F3]</strong>: Change the <strong>FONTS</strong> graphics option.</li>
+            <li><strong>[F4]</strong>: Toggle the <strong>ANTI-ALIASING</strong> ON or OFF.</li>
+            <li><strong>[F5]</strong>: Toggle the <strong>VIRTUAL PAD</strong> ON or OFF.</li>
+          </ul>
+        </p>
+      </article>
+      <br id="others"><h2>Other menus</h2>
+      <article>
+        <h3 class="title">HELP page</h3>
+        <img src="img/game16.png" class="center">
+        <p>
+          The <strong>HELP</strong> page is the original game instruction page.
+        </p>
+        <p>
+          In the Mobirev mod, there are 2 HELP instructions: one for the default controls, and another for the gamepad/keyboard controls.
+          The HELP page showcases the instructions based on which control type you used to access this page.
+        </p>
+        <p>
+          This page is also available via the pause menu and can be accessed anytime by pressing <strong>[F1]</strong> on your keyboard.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Miscellaneous</h3>
+        <p>
+          <strong>PLAY GAME:</strong><br>
+          This menu lets you choose a game mode and a playable character.
+          In the beginning of your progression, Sonic is the only available character.
+          You need to clear stages to unlock the other playable characters (more information in the <strong>Characters</strong> instruction category).
+        </p>
+        <p>
+          <strong>ABOUT:</strong><br>
+          This option is a page fearturing the game version number and credits.
+        </p>
+        <p>
+          <strong>EXTRAS:</strong><br>
+          This menu contains special features exclusively in the Mobirev mod.
+          You can find the instructions of each feature in the <strong>Extras</strong> instruction category.
+        </p>
+        <p>
+          <strong style="color: lime">INTERNET:</strong><br>
+          This menu contains 3 different links: The game website, the Sonic Mobirev website and the online stages GitHub repository.
+        </p>
+      </article>
+    </section>
+    <footer>
+      <br><hr>
+      <p>
+        <strong>
+          Original game ©SEGA CORPORATION.<br>
+          ©AIRPLAY/SEGA CORPORATION, 2005, 2007, 2011. All rights reserved.<br>
+          SONIC JUMP, Sonic the Hedgehog and all related characters are registered trademarks of SEGA CORPORATION.
+        </strong>
+      </p>
+      <div></div>
+    </footer>
+  </body>
+</html>

@@ -23,14 +23,14 @@
       </div>
       <a href="../../main/updates.html" class="mobirev" target="_blank"><img src="../../img/mobirev_link.png"></a>
     </header>
-    <nav class="mainmenu" id="myLeftNav">
+    <nav id="myLeftNav" class="anchor">
       <div>
-        <a href="../main/updates.html" class="button spaced">Updates</a>
-        <a href="../main/projects.html" class="button spaced">Projects</a>
-        <a href="../main/onlinestages.html" class="button spaced">Online Stages</a>
-        <a href="../main/manual.html" class="button spaced">Game Manual</a>
-        <a href="../main/gallery.html" class="button spaced">Museum</a>
-        <a href="../main/support.html" class="button-active spaced">Support</a>
+        <a href="../main/support.html" class="button">&#8617; BACK</a>
+        <a href="#asked" onclick="closeNav()" class="button">Frequently Asked</a>
+        <a href="#extra" onclick="closeNav()" class="button">Extra Questions</a>
+        <a href="#maps" onclick="closeNav()" class="button">Map Editor/Custom Maps</a>
+        <a href="#multiplayer" onclick="closeNav()" class="button">Multiplayer Mode</a>
+        <a href="#modloader" onclick="closeNav()" class="button">Mod Loader</a>
       </div>
     </nav>
     <section onclick="closeNav()" class="color3">
@@ -39,7 +39,7 @@
         <p>If you want to ask questions about Sonic Jump Revival and game modding, you may find the answers that you are looking for in this page!</p>
         <p><strong>Select a question to showcase the answer.</strong></p>
       </article>
-      <br id="asked"><h2>Frequently Asked Questions</h2>
+      <br id="asked"><h2>Frequently Asked</h2>
       <article>
         <a class="question" onclick="toggleText(0)" id="button0">
           <span id="arrow0" style="rotate: 0deg;">&#10148;</span>
@@ -59,84 +59,61 @@
         </div>
         <a class="question" onclick="toggleText(1)" id="button1">
           <span id="arrow1" style="rotate: 0deg;">&#10148;</span>
-          Why does the game run too slow?
+          Why can't I install the game?
         </a>
         <div id="answer1" class="answer" style="display: none;">
           <p>
-            If the game runs at a low speed, it is due to your device not being powerful enough to run the game at a higher frame rate.
-            Also, the game lacks modern hardware optimizations and the more pixels the game draws on screen, the more the game might slowdown.
-            This problem especially occurs during <strong>Jungle Zone</strong>.
+            Because the game is designed for older Android devices, you may encounter an "Unsafe app blocked" message from Google Play Protect.
+            This message is meant for blocking unsafe applications to prevent anyone from receiving malware on their Android devices.
+            When this occurs, press "Install anyway" to proceed.
           </p>
-          <p>There are multiple ways of solving the slowdown:</p>
-          <p>A) Set the FPS option to 16.7 (keep in mind that you can't resume your stage progress during the pause menu).</p>
-          <p>B) If you play on a tablet, you can switch the screen orientation to landscape in order for your device to prevent drawing the game frame by frame.</p>
-          <p>C) If you can change the screen resolution of your device, set it at a lower screen resolution.</p>
+          <img src="../../img/install.png" class="center">
           <p>
-            For more information, check out the <a href="../projects/framerate.html#flaws"><strong>Frame Rate Increase</strong></a> project page.
+            <strong>It is recommended to install the game offline</strong> to prevent Google Play Protect from checking the game application.
+          </p>
+          <p>
+            If the problem still persists, contact <strong>Furrican</strong> via the <strong>Contact</strong> page.
           </p>
         </div>
         <a class="question" onclick="toggleText(2)" id="button2">
           <span id="arrow2" style="rotate: 0deg;">&#10148;</span>
-          Why can't I install the game?
+          Is Sonic Jump Revival safe?
         </a>
         <div id="answer2" class="answer" style="display: none;">
           <p>
-            Because the game is designed for older Android devices, you may encounter an "Unsafe app blocked" message. When this occurs, press "Install anyway" to proceed.
+            Yes. Like many Sonic fangames, this game does not contain any malware or other malicious programs whatsoever.
           </p>
-          <img src="../../img/install.png" class="center">
           <p>
-            If the problem still persists, contact <strong>Furrican</strong> via the Game Jolt/itch.io project page, or via the <strong>Contact</strong> menu.
+            However, if your antivirus says otherwise, it's most likely a false alarm.
           </p>
         </div>
         <a class="question" onclick="toggleText(3)" id="button3">
           <span id="arrow3" style="rotate: 0deg;">&#10148;</span>
-          Is Sonic Jump Revival safe?
-        </a>
-        <div id="answer3" class="answer" style="display: none;">
-          <p>
-            Yes. Like many Sonic fangames, this game does not contain any malware or other malicious programs whatsoever.
-          </p>
-        </div>
-        <a class="question" onclick="toggleText(4)" id="button4">
-          <span id="arrow4" style="rotate: 0deg;">&#10148;</span>
           Can I play Sonic Jump Revival on PC?
         </a>
-        <div id="answer4" class="answer" style="display: none;">
+        <div id="answer3" class="answer" style="display: none;">
           <p>
             Of course. To do so, you need an Android emulator (like BlueStacks).
           </p>
         </div><br>
       </article>
-      <br><h2>Extra Questions</h2>
+      <br id="extras"><h2>Extra Questions</h2>
       <article>
         <a class="question" onclick="toggleText(10)" id="button10">
           <span id="arrow10" style="rotate: 0deg;">&#10148;</span>
-          My game controller doesn't work. What can I do?
-        </a>
-        <div id="answer10" class="answer" style="display: none;">
-          <p>
-            If your game controller doesn't work, make sure that it is well connected.
-          </p>
-          <p>
-            Also, keep in mind that the gamepad and keyboard controls are not working correctly after entering the Map Editor or an Internet link.
-            Only the left stick, D-Pad and arrow keys are still functional.
-          </p>
-        </div>
-        <a class="question" onclick="toggleText(11)" id="button11">
-          <span id="arrow11" style="rotate: 0deg;">&#10148;</span>
           Is Sonic Jump Revival a fangame?
         </a>
-        <div id="answer11" class="answer" style="display: none;">
+        <div id="answer10" class="answer" style="display: none;">
           <p>
             No. <strong>Sonic Jump Revival is actually a mod of an already existing Android port of Sonic Jump</strong>.<br>
             This Android port was released in 2011 via a service named <a href="https://segaretro.org/Puyo_Puyo!_Sega" target="_blank"><strong>Puyo Puyo! Sega</strong></a>. This service is provided by SEGA exclusively for Japanese mobile phones.
           </p>
         </div>
-        <a class="question" onclick="toggleText(12)" id="button12">
-          <span id="arrow12" style="rotate: 0deg;">&#10148;</span>
+        <a class="question" onclick="toggleText(11)" id="button11">
+          <span id="arrow11" style="rotate: 0deg;">&#10148;</span>
           Why are the music and sound effects different?
         </a>
-        <div id="answer12" class="answer" style="display: none;">
+        <div id="answer11" class="answer" style="display: none;">
           <p>
             The Android port of Sonic Jump has issues with some of its music and sound effects. Some .mid instruments sound too loud.
           </p>
@@ -145,11 +122,11 @@
             The game now contains .ogg files, instead of .mid.
           </p>
         </div>
-        <a class="question" onclick="toggleText(13)" id="button13">
-          <span id="arrow13" style="rotate: 0deg;">&#10148;</span>
+        <a class="question" onclick="toggleText(12)" id="button12">
+          <span id="arrow12" style="rotate: 0deg;">&#10148;</span>
           Why is the game asking me to access data on my device?
         </a>
-        <div id="answer13" class="answer" style="display: none;">
+        <div id="answer12" class="answer" style="display: none;">
           <p>
             When booting Sonic Jump Revival for the first time, the game asks you for permission to access file data.
             If you allow permission, folders will be created.
@@ -159,36 +136,15 @@
             And another folder named <strong>SonicJump</strong> will be created in the <strong>Documents</strong> folder.
             The <strong>Documents/SonicJump</strong> directory is where your save file is located <strong>(sj_save.dat)</strong>.
           </p>
-        </div>
-        <a class="question" onclick="toggleText(14)" id="button14">
-          <span id="arrow14" style="rotate: 0deg;">&#10148;</span>
-          How long does Sonic Jump Revival take to be released?
-        </a>
-        <div id="answer14" class="answer" style="display: none;">
-          <p>
-            Sonic Jump Revival has begun development by November 2025 and has a fluid development cycle. Therefore, it took approximately 10 months for Sonic jump Revival to be completed.
-          </p>
         </div><br>
       </article>
-      <br id="gamemaps"><h2>About Game Maps</h2>
+      <br id="maps"><h2>Map Editor/Custom Maps</h2>
       <article>
         <a class="question" onclick="toggleText(20)" id="button20">
           <span id="arrow20" style="rotate: 0deg;">&#10148;</span>
-          After using the Map Editor, the stage isn't turned into my own after saving. What is going on?
-        </a>
-        <div id="answer20" class="answer" style="display: none;">
-          <p>
-            The problem mostly comes from the <strong>CONFIG</strong> menu. If the stage name and graphics aren't changed, make sure to configure all settings before saving.
-          </p>
-          <p>
-            Sometimes, if the stage layout isn't changed despite modification before saving, it is possible that the game hasn't loaded the stage correctly. If so, go back to the <strong>Map Editor</strong>, load your map and save it again.
-          </p>
-        </div>
-        <a class="question" onclick="toggleText(21)" id="button21">
-          <span id="arrow21" style="rotate: 0deg;">&#10148;</span>
           Why is there no music in my own stage?
         </a>
-        <div id="answer21" class="answer" style="display: none;">
+        <div id="answer20" class="answer" style="display: none;">
           <p>
             If you have selected a custom music and checked this option, the music takes time to load when playing the stage, because the custom music are stored in an external library.
           </p>
@@ -196,13 +152,13 @@
             If you have no music played during stages, <strong>you can bring the regular game soundtrack back by saving your map as a .bin file.</strong>
           </p>
         </div>
-        <a class="question" onclick="toggleText(22)" id="button22">
-          <span id="arrow22" style="rotate: 0deg;">&#10148;</span>
+        <a class="question" onclick="toggleText(21)" id="button21">
+          <span id="arrow21" style="rotate: 0deg;">&#10148;</span>
           I don't remember which file is my stored map and where to find it. What can I do?
         </a>
-        <div id="answer22" class="answer" style="display: none;">
+        <div id="answer21" class="answer" style="display: none;">
           <p>
-            The map files are located in the <strong>SonicJump subfolder</strong>. This folder is most probably located in the <strong>&#x2913; DOWNLOAD</strong> folder of your internal device.
+            The map files are located in the <strong>SonicJump subfolder</strong>. This folder is most probably located in the <strong>Download</strong> folder of your internal device.
           </p>
           <p>
             Also, <strong>because map files don't overwrite anytime you save</strong>, you might ended up with a lot of duplicated files.
@@ -212,11 +168,11 @@
             You need to organize your files to avoid confusion. For better organization, make sure to store and backup your latest map file before starting making a new map.
           </p>
         </div>
-        <a class="question" onclick="toggleText(23)" id="button23">
-          <span id="arrow23" style="rotate: 0deg;">&#10148;</span>
+        <a class="question" onclick="toggleText(22)" id="button22">
+          <span id="arrow22" style="rotate: 0deg;">&#10148;</span>
           My game map doesn't appear in the Online Stages page. What can I do?
         </a>
-        <div id="answer23" class="answer" style="display: none;">
+        <div id="answer22" class="answer" style="display: none;">
           <p>
             If the New Issue menu doesn't let you select labels, your issue won't be labeled as a custom map after saving in the repository and your issue won't be visible.
           </p>
@@ -226,17 +182,93 @@
           <p>
             If you want your issue to be labeled while you can't, try to contact <a href="https://github.com/gdgohan" target="_blank"><strong>GdGohan</strong></a> to inform him of the issue.
           </p>
-        </div><a class="question" onclick="toggleText(24)" id="button24">
-          <span id="arrow24" style="rotate: 0deg;">&#10148;</span>
-          I try to download a custom map from the Online Stages page, but I can't go back to the game. What can I do?
+        </div><br>
+      </article>
+      <br id="multiplayer"><h2>Multiplayer Mode</h2>
+      <article>
+        <a class="question" onclick="toggleText(30)" id="button30">
+          <span id="arrow30" style="rotate: 0deg;">&#10148;</span>
+          Why is the game lagging when I play in Multiplayer?
         </a>
-        <div id="answer24" class="answer" style="display: none;">
+        <div id="answer30" class="answer" style="display: none;">
           <p>
-            It seems like there is a problem with either the game code or the GitHub connectivity.
-            Unfortunately, we currently don't know for sure where the problem lies.
+            There are multiple reasons as to why to game is lagging in Multiplayer Mode.
           </p>
           <p>
-            In the meantime, you can still download the custom maps outside of the game application and replace the <strong>decided_map.txt</strong> file from the game assets using the source code.
+            The first reason is that the game has difficulties rendering the other player's character.
+            In this case, this is normal.
+          </p>
+          <p>
+            The second reason might be due to your Wi-fi connection being very low between both devices.
+            Make sure that your Wi-fi connection is running well before using the Multiplayer Mode.
+          </p>
+        </div>
+        <a class="question" onclick="toggleText(31)" id="button31">
+          <span id="arrow31" style="rotate: 0deg;">&#10148;</span>
+          The other player isn't in the same stage as me. What can I do?
+        </a>
+        <div id="answer31" class="answer" style="display: none;">
+          <p>
+            If you lost sync between you and the other player, the best solution is for both of you to go back to the main menu of the game.
+            In the worst case scenario, you can deactivate and reactivate the Multiplayer Mode.
+          </p>
+        </div><br>
+      </article>
+      <br id="modloader"><h2>Mod Loader</h2>
+      <article>
+        <a class="question" onclick="toggleText(40)" id="button40">
+          <span id="arrow40" style="rotate: 0deg;">&#10148;</span>
+          Why can't I access the Mod Loader?
+        </a>
+        <div id="answer40" class="answer" style="display: none;">
+          <p>
+            There are multiple reasons as to why the Mod Loader cannot be accessible.
+          </p>
+          <ul>
+            <li type="1">When the Multiplayer Mode is activated (notice the MOD LOADER option is highlighted in red).</li>
+            <li type="1">When you are running on an Android version lower than 5.0 (API 21).</li>
+          </ul>
+        </div>
+        <a class="question" onclick="toggleText(41)" id="button41">
+          <span id="arrow41" style="rotate: 0deg;">&#10148;</span>
+          After reloadind the game, I receive an error message. What can I do?
+        </a>
+        <div id="answer41" class="answer" style="display: none;">
+          <p>
+            The Mod Loader might be very risky to use if you don't pay attention to the structure of your content.
+          </p>
+          <p>
+            Make sure that the config.ini file is inside your mod folder.
+            If you are modifying .java code, make sure to test your mod outside of the Mod Loader before using it.
+          </p>
+          <p>
+            The error log may happen due to unexpected results.
+            If the problem occurs, you can contact <strong>Furrican</strong> via the <strong>Contact</strong> menu.
+          </p>
+        </div>
+        <a class="question" onclick="toggleText(42)" id="button42">
+          <span id="arrow42" style="rotate: 0deg;">&#10148;</span>
+          How to make sure that my mod works?
+        </a>
+        <div id="answer42" class="answer" style="display: none;">
+          <p>
+            The best solution to test your mod is by using the source code of Sonic Jump Revival.
+          </p>
+          <p>
+            First, download the source via the <a href="../main/projects.html"><strong>Projects</strong></a> page.
+            Then, place your content inside the source code (where the <strong>assets</strong>, <strong>java</strong> and <strong>resource</strong> folders are located).
+            Finally, recompile the game using <strong>Android Studio</strong> or <strong>Sketchware Pro</strong>.
+            If the program displays an error message, this is because you have made a mistake in your code.
+          </p>
+        </div>
+        <a class="question" onclick="toggleText(43)" id="button43">
+          <span id="arrow43" style="rotate: 0deg;">&#10148;</span>
+          Why is the intro jingle playing twice when booting the game with a mod?
+        </a>
+        <div id="answer43" class="answer" style="display: none;">
+          <p>
+            If your mod contect contains a modified Game_Draw.java file, the intro jingle may play twice during booting, due to the game running 2 threads at the same time.
+            To get rid of this oddity, you can remove the "playSound("intro", false);" line in the modded Game_Draw.java file.
           </p>
         </div><br>
       </article>

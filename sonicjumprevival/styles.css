@@ -57,6 +57,30 @@ nav div a {
 }
 
 /* Custom Classes */
+.arrowg{
+  top: 100px;
+}
+.arrowg, .arrowy{
+  margin-top: -52px;
+  position: relative;
+}
+.arrowy{
+  top: 150px;
+}
+.bg1{
+  background-image: url("bg/p_bg_1r.png"), url("bg/p_bg_1.png"), url("bg/p_bg_1t.png");
+  background-position: right 0 top 100px, right 0 top 180px, right 0 top 100px;
+  background-repeat: no-repeat, repeat-y, repeat-x;
+  background-color: #76CAFF;
+}
+.bg1 article{
+  background-color: rgba(0, 0, 50, 0.8);
+}
+.bg4{
+  background-image: url("bg/p_bg_4r.png"), url("bg/p_bg_4.png");
+  background-position: right 0 top 100px, right 0 top 180px;
+  background-repeat: repeat-x, repeat;
+}
 .burger1, .burger2{
   border-radius: 3px;
   box-shadow: 0 0 0 1px black, 0 0 0 2px #BDB252, 0 0 0 4px #F7E76B, 0 0 0 5px #BDB252, 0 0 0 6px black;

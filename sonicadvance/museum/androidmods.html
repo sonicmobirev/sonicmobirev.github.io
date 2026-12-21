@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="../styles.css">
     <script type="text/javascript" src="../../scripts/subsites.js"></script>
   </head>
-  <body style="background-image: url('../bg/bg9.gif');">
+  <body style="background-image: url('../bg/bg4.gif');">
     <header>
       <span class="burger2" id="leftBurger" onclick="leftNav()">&#9776;</span>
       <div>
@@ -42,8 +42,9 @@
       <a href="#anniversary" onclick="closeNav()" class="button">Anniversary Mods</a>
       <a href="#mostmods" onclick="closeNav()" class="button">MOST Mods</a>
       <a href="#international" onclick="closeNav()" class="button">International mod</a>
+      <a href="#mobirev" onclick="closeNav()" class="button">Mobirev mod</a>
     </nav>
-    <section onclick="closeNav()" class="color9">
+    <section onclick="closeNav()" class="color4">
       <h1>Android Mods</h1>
       <br id="intro"><h2>Introduction</h2>
       <article>
@@ -344,7 +345,7 @@
           <a href="https://sonicfangameshq.com/forums/showcase/sonic-advance-android-most-mods.2063/" target="_blank">Sonic Fan Games HQ</a>
         </div>
       </article>
-      <br id="international"><h2>International Mod</h2>
+      <br id="international"><h2>International mod</h2>
       <article>
         <h3 class="title">Debut</h3>
         <img src="img/mods5.png" class="center">
@@ -416,6 +417,105 @@
           <h3>YouTube videos</h3>
           <a href="https://www.youtube.com/watch?v=tgqgOzGXxyE" target="_blank">Sonic Advance International Trailer</a>
           <a href="https://www.youtube.com/watch?v=aPjoPtNB4oo" target="_blank">Sonic Hacking Spotlight 2025</a>
+        </div>
+      </article>
+      <br id="mobirev"><h2>Mobirev mod</h2>
+      <article>
+        <h3 class="title">Sonic Mobile Revival</h3>
+        <img src="img/mods6.png" class="center">
+        <p>
+          Back in July 2025, Furrican was thinking about the idea of collaborating with the Sonic Runners Revival team in order to make a brand-new project: The Sonic Mobile Revival team.
+          The goal of this project is to preserve old and abandoned mobile applications from the Sonic franchise.
+        </p>
+        <p>
+          However, the collaboration with the Sonic Runners Revival team didn't get through, but the project of preserving Sonic mobile applications remains.
+          The project has been renamed into Sonic Mobirev by early 2026.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Debut</h3>
+        <img src="img/mods7.png" class="center">
+        <p>
+          <strong>APRIL 22nd 2026:</strong><br>
+          The International mod has been turned into the Mobirev mod (v5.0.0).
+          This major update has been released alongside the Sonic Mobirev project to be part of the Sonic Mobirev series of Sonic Android apps.
+          From this update, players can now change languages without changing .apk files.
+        </p>
+        <p>
+          This update introduces a brand-new options menu structure with options now categorized into different option pages.
+          Additionally, new options are also available such as the virtual pad settings (positions, size and opacity).
+        </p>
+        <p>
+          This update only saw one patch release, but the Mobirev mod has become the foundation of an unexpected surprise.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Gdpro's involvement</h3>
+        <p>
+          <strong>AUGUST 15th 2026:</strong><br>
+          Furrican has received a message from a Telegram user named Gdpro (not to be confused with GdGohan).
+          Gdpro shared the source code of Sonic Advance with his modifications in it.
+          After installing the application from this .swb file, Furrican realized that the game ran at 60fps while maintaining its normal speed (for the most part).
+          Furrican was so amazed by this revelation, even though Gdpro used Arena.ai to work on this project.
+          Of course, the first result wasn't perfect, so Furrican told Gdpro about the many flaws and leftovers that he encountered.
+          Once of which was that the game ran slower when playing on higher screen resolution.
+          Therefore, a graphics API was necessary to maintain a smoother frame rate.
+        </p>
+        <img src="img/mods8.png" class="center">
+        <p>
+          <strong>SEPTEMBER 2026:</strong><br>
+          On September 2026, Gdpro had implemented GPU rendering to prevent the CPU from being overwhelmed by rendering the graphics.
+          He used the OpenGL ES 2.0 graphics API to get rid of the slowdowns.
+          Additionally, Gdpro also added delta time for the logic.
+          The delta time is used to make motion frame rate independent without making animations moving even faster when bypassing the initial frame rate.
+          To test the frame rate improvement, Furrican was running the game using BlueStacks at the highest screen resolution available.
+          At first, the game ran at around 20fps, but after some tweaking, Gdpro managed to make it run at 40fps and then 60fps.
+        </p>
+        <p>
+          <strong>OCTOBER 2026:</strong><br>
+          Additionally, an oversight known as tile gaps were present using the graphics API.
+          Gdpro has fixed this oversight as well.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">The path of the Holy Grail</h3>
+        <p>
+          <strong>NOVEMBER 23rd 2026:</strong><br>
+          Gdpro was busy working on other projects, so Furrican has finally decided to fix the biggest flaw of Sonic Advance's Android port on his own.
+          Due to the Android developer verification program announced by Google for 2027, Furrican had to release this major update for the holidays.
+        </p>
+        <p>
+          For the modding, Furrican used an AI program named Claude.
+          He already used Claude for the v4.0.0 of Sonic Jump Revival 20 days earlier.
+          Furrican asked Claude to compare the game functionality between the 15fps and 60fps versions of the mods by checking the source codes and analyzing videos that Furrican provided.
+        </p>
+        <img src="img/mods9.png" class="center">
+        <p>
+          Additionally, a long-running glitch named the Amy's Hearts glitch has been fixed.
+          When playing as Amy, perform a Hammer attack and pause the game immediately after.
+          Then, quit the game and start a game afterwards.
+          Once done correctly, strange consequences happens to the game.
+          Sometimes, the game flashes and soft-locks.
+          And other times, the game canvas reduces its size, resulting in the loading screen staying displayed in the background.
+        </p>
+        <p>
+          In the v4.5.0 of the International mod, a compensation has been implemented by preventing players from pausing the game when performing an Amy's hammer attack.
+        </p>
+        <p>
+          <strong>DECEMBER 12th 2026:</strong><br>
+          By mid-December, Furrican has sent his then-latest game version prototype to various users to test the game in hope to find glitches and other oddities.
+          The prototype came with the PhysicsDebug interface turned ON specifically for Furrican to send information to Claude in order to get a better understanding of the different flaws.
+        </p>
+        <p>
+          Additionally, a user named StarDontMiss has revealed that the game can run up to 120fps.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">External Links</h3>
+        <div class="external">
+          <h3>Gdpro's project</h3>
+          <a href="https://gamebanana.com/mods/704424" target="_blank">60 fps Mod for Sonic Advance (Mobile) - GameBanana</a>
+          <a href="https://github.com/Gdpro835/Sa1JavaRewrite/tree/arena/01a0bf77-sa1javarewrite" target="_blank">Sa1JavaRewrite - GitHub</a>
         </div>
       </article>
     </section>

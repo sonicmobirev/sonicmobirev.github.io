@@ -1,0 +1,834 @@
+=====================================================================
+ SONIC JUMP REVIVAL - DEVLOG
+ Changes made between November 3 and November 22, 2026
+(rebuilt on Nov 22 from the delivered files; work done on Nov 3-4 before the
+first saved file is not itemised)
+=====================================================================
+
+Package: jp.co.sega.sonic_jump.monthly.sum
+Main files touched: Game_Draw.java, Device.java, DeviceSound.java,
+DeviceImage.java, Shell.java, Editor.java, ModLoader.java (+ ModStateSync,
+ModAssets, ModRes, ModApp, ModBoot, JavaECJCompiler).
+
+Contents
+  1. Compatibility and stability (Android TV, old Android, memory)
+  2. Input, focus and text
+  3. Map Editor and online levels
+  4. Mod Loader
+  5. Sound and music
+  6. Characters and assets
+  7. Loading animation
+  8. Gameplay tweaks
+  9. Two-player Wi-Fi multiplayer (the big one)
+ 10. Custom fonts (Russian / Ukrainian / Chinese)
+ 11. Code split: CRT.java and SoundExtras.java
+ 12. Sound effects review
+ 13. Spring platform animation at 33.3 / 50 FPS
+ 14. Sound Test closed when PLAY GAME opens
+ 15. Dialogs closed when the app goes to the background
+ 16. Code split: Multiplayer.java
+ 17. Exit from the app on Sketchware Pro builds
+ 18. Android version review and GameSound fix
+ 19. Mod Loader disabled below Android 5.0
+ 20. Mod Loader compile errors after the code splits
+ 21. Known limitations
+
+Entries are grouped by topic and then listed in date order. Dates are
+the days the changes were made; a few small items are approximate.
+
+
+=====================================================================
+ 1. COMPATIBILITY AND STABILITY
+=====================================================================
+
+[Nov 5] Android TV / old Android support
+- The Mod Loader can no longer crash the game at startup. ModLoader never
+  throws from its constructor: if something fails it marks itself as
+  unavailable (isAvailable(), getUnavailableReason()) and the rest of the
+  game runs normally.
+- The Mod Loader is disabled below Android 5.0 (MIN_SDK = 21). Choosing
+  "Mod Loader" on such a device shows a toast ("needs Android 5.0 or
+  newer") instead of trying to compile. A DISABLE_ON_ANDROID_TV switch
+  exists (default: false) to turn it off entirely on TV.
+- JavaECJCompiler finds the mods folder through a new getMediaBaseDir()
+  with several fallbacks (getExternalMediaDirs, Android/media/<pkg>,
+  getExternalFilesDir, internal storage). The old code threw
+  NoSuchMethodError on Android < 5.
+- libraries.dex / android.jar are no longer extracted from the APK on
+  every launch (slow on TVs). They are extracted once, on demand, through
+  ensureLibraries().
+- Mod compilation failures are caught as Throwable (NoSuchMethodError and
+  OutOfMemoryError no longer kill the game).
+- The OpenGL presenter (GLPresenter) is created lazily and only on
+  Android 4.2+ (SDK >= 17). Older devices use the software canvas.
+  glPresenter.release() is null-safe.
+- fpsFloorDiv rewritten by hand (Math.floorDiv needs Android 7).
+- Fixed a save-file loading bug: the glSmooth (anti-aliasing) byte test
+  was inverted, which could cut loading short.
+- ANTI-ALIASING ON/OFF now comes from localText instead of hard-coded
+  English.
+
+[Nov 5-6] Out-of-memory fixes for small-heap devices / TV
+- Level art is decoded once per zone and shared by the three acts
+  through zonePic() / picCache (Block, Strip, Tiles and Edge pictures).
+  On OutOfMemoryError the game frees the images of other zones
+  (releaseOtherZonePics()) and retries. Player sprite sheets reuse an
+  already-loaded sheet through setSpritePic().
+
+
+=====================================================================
+ 2. INPUT, FOCUS AND TEXT
+=====================================================================
+
+[Nov 5-6] Input after external views (browser, Map Editor)
+- The old workaround set gamepad = null, which killed ALL keyboard and
+  gamepad input afterwards. It is replaced by resetInputState(),
+  onExternalViewLaunched() and an 800 ms lock on the confirm key that
+  swallows key-repeat (A / X / Y / Enter / OK ...).
+- Gamepad buttons are read from the key code of the current event instead
+  of cached state that could stay stuck "pressed".
+- Touch selection after returning from another view is delayed through
+  touchSelectionPending.
+
+[Nov 6] Focus and text wrapping
+- Fixed focus loss after coming back from the browser or Map Editor:
+  restoreGameFocus(), ensureGameFocus() (checked every 15 frames),
+  onReturnedToGame(). The Android focus highlight (blue glow) is
+  disabled. Keys work again without tapping the screen first.
+- HELP / ABOUT / info / cutscene texts word-wrap again like the J2ME
+  version (inittextInfo(), tinyLine()); special per-character wrapping for
+  Japanese and Chinese, and over-long words are split.
+- Cutscene dialogue boxes scroll line by line when the text is longer
+  than the box; the line count per box was corrected.
+
+[Nov 10] Bonus message blink
+- The "bonus" message blink is now computed from the time elapsed since it
+  appeared instead of the global FlagVal counter, so it always shows five
+  complete blinks regardless of the FPS mode (33.3 / 50 FPS).
+
+
+=====================================================================
+ 3. MAP EDITOR AND ONLINE LEVELS
+=====================================================================
+
+[Nov 6] Map Editor save rewrite (Editor.java, Shell.java)
+- Saving no longer depends on androidx DocumentFile loaded through the
+  Mod Loader by reflection (it silently did nothing if the Mod Loader was
+  not ready). It uses android.provider.DocumentsContract directly
+  (Android 5+), with visible error toasts.
+- A "SonicJump" subfolder is created / reused in the folder you picked;
+  the folder permission is checked and re-requested if it expired.
+- New file-name prompt before saving (default = loaded map name or
+  "map" / "decoded_map"); forbidden characters are stripped and existing
+  files are never overwritten (" (1)", " (2)" ... is appended). Same for
+  the legacy save to Documents/SonicJump, which is also the fallback on
+  devices without a folder picker.
+- Shell.onActivityResult takes persistable read+write permission, handles
+  failures with a toast and goes straight to the format dialog (no need
+  to press SAVE twice).
+- Map editor scrolling is clamped (row 0 / 65535, column 0 / 15 always
+  stay visible). Height numbers are drawn once per visible row instead of
+  only next to objects.
+
+[Nov 15] Online levels from the in-game browser
+- The type of a downloaded level (.txt = decoded_map, .bin = map.bin) is
+  now detected from the real file name, the Content-Disposition header or
+  the URL parameters (GitHub redirects hide the name). Other downloads
+  still go to the phone's Downloads folder.
+- After a map is loaded the game no longer jumps away immediately: it
+  shows "Custom levels loaded - press Back to play", and pressing Back in
+  the browser goes straight to the PLAY GAME menu. A bad file shows
+  "Invalid map file" and resets Online mode.
+
+[Nov 15] Map Editor sprites
+- The editor now draws real object sprites cut from the game's own sprite
+  sheets instead of needing per-object type_<zone>-<n>.png files
+  (platforms, enemy, spring, ring, spark from BlockPics / ExtrasPic;
+  moving platforms use the platform sprite with maparrows.png on top).
+- It honours the sprite sheets chosen in the "Sprites/Backgrounds"
+  settings (local asset or http link downloaded in the background),
+  detects custom sheets by width, and falls back to the default sheet and
+  finally to the old type_*.png files. Results are cached.
+
+[Nov 16] Time Attack medals refactor
+- The gold / silver / bronze checks in the level time list, the zone
+  overview and the in-level target timer all duplicated the same
+  "online time record or medals[]" logic. It now goes through a single
+  helper, setTimeRecord(level), which returns the target time (online
+  level time if 1-20000 centiseconds, otherwise the original medals[]
+  time) with bounds checking. Behaviour for original levels is unchanged;
+  custom online levels now get consistent medals everywhere.
+
+
+=====================================================================
+ 4. MOD LOADER
+=====================================================================
+
+[Nov 10-11] Overhaul, part 1 - safe hooks
+- Process and draw state loops were refactored into runOriginalProcess() /
+  runOriginalDraw() and runProcessStep() / runDrawStep() with runHook().
+  A mod method replaces the original state; if it throws, the original
+  code runs instead, the error is shown once, and a hook is disabled after
+  3 consecutive failures (HOOK_MAX_FAILS). A broken mod can no longer
+  slow down or kill the game.
+- ModStateSync: new toMod() / fromMod() to sync game <-> mod fields around
+  each hook call (the old copy() is kept so existing mods still compile).
+- Mods can ship their own full copy of Game_Draw.java; it is renamed to
+  ModGame_Draw (empty constructor, no second initGame, SaveGame delegated
+  to the real game) and compiled; config.ini "modClass" selects it.
+  The source folder is now "java" (the old name "codes" is still read).
+- Restart robustness: music of the old instance is released, Graphics is
+  created per instance (no NullPointerException on first paint), the
+  chosen mod is kept across restarts, highscores / language / options are
+  copied from the previous instance if the save was unreadable, and the
+  LANG menu is never shown after a restart when a language is already set.
+- Save file reads and writes are done under one lock and prepared in
+  memory first. This fixes "language reset / LANG menu after mod restart"
+  caused by reading a half-written save.
+- The mod picker hides internal entries (cache, oat, modsrc.jar, dot
+  files). Cancelling the picker keeps the active mod; "Default" disables
+  it.
+- Software rendering honours the ANTI-ALIASING option.
+
+[Nov 11-12] Overhaul, part 2 - class replacement and assets
+- Mods can replace whole game classes (for example Editor.java): any mod
+  class with the same name as a game class is split into a separate dex
+  injected BEFORE the app dex in the app ClassLoader.
+- New ModAssets: a mod's assets/ folder overrides game assets (images,
+  sounds, texts) through a zip overlay added to the AssetManager.
+  Same-name files replace APK ones, others are added. Switching mod or
+  choosing Default restores the originals. Several mods can be active;
+  the last one wins.
+- ModStateSync.fromMod() only copies back the fields the mod really
+  changed (fixes stale mod values overwriting UI-thread changes: could not
+  leave the Map Editor, music not stopping).
+- Class replacement must happen before the game loads the classes, so
+  new ModApp (declared in the manifest as android:name=".ModApp") and
+  ModBoot inject the saved dex files at process start. Choosing a mod now
+  saves it and relaunches the whole app; restorePersisted() re-applies
+  mod classes, assets and the Game_Draw copy at the next launch without
+  recompiling. Choosing "Default" clears the stored mod.
+- The relaunch no longer uses CLEAR_TASK; ModBoot.claim() / release() in
+  Shell.onCreate / onDestroy prevent a double launch.
+- Mod classes that are replaced AND brand-new mod classes go into the app
+  ClassLoader together, so replaced game code can use mod-added classes.
+  Only the Game_Draw copy and the entry class stay in the mod's own dex;
+  the dex step is skipped if nothing is left for it.
+- New ModRes (Resources wrapper): a mod's resource / resources / res
+  folder replaces game resources of the same name (any extension) or adds
+  new ones with synthetic ids. Shell.getResources() returns the wrapped
+  object. Compiled XML resources (layout / values) are not supported.
+
+[Nov 16] Robustness
+- Generated names are filesystem-safe (safeName()): mod folders with
+  spaces or brackets (e.g. "Mon mod (1)") used to break the compiler.
+- splitJar only creates a jar when a class is really kept (no more
+  "ZipException: No entries"), stale jars are removed, corrupt or empty
+  leftovers are discarded.
+- After an automatic relaunch, Shell shows a white screen asking to close
+  the application completely and reopen it (French or English according
+  to the device language) for 25 s; the duplicate-launch activity is not
+  finished in that case. Extra diagnostics were added in the Shell
+  lifecycle.
+
+
+=====================================================================
+ 5. SOUND AND MUSIC
+=====================================================================
+
+[Nov 12] Sound Test rewrite
+- SOUNDTRACK / Sound Test is now a two-level browser: a category list
+  (first the "resource/raw" OGG sounds of the APK, then one entry per
+  assets folder that contains audio), then a track list. Buttons: Back,
+  Close; leaving stops playback.
+- Recognised formats: .ogg .mid .midi .wav .m4a .mp3, scanned recursively
+  (labels show the relative path, e.g. "FEVER/tune03.m4a"). resource/raw
+  entries are found by reflection on R$raw. A new MediaPlayer is created
+  per track; failures show "Cannot play <name>".
+- Game music is silenced on the first track played, and restored when the
+  Sound Test is left (endSoundTest()).
+- Soundtracks live in assets/music/<NAME>/ (MUSIC_DIR). The SOUND menu
+  stores SoundFolder = "music/<NAME>" (null = CLASSIC OGG).
+- Custom soundtrack file names: tune01.m4a, tune11-2.m4a ... inside the
+  chosen folder (no letter prefix any more). resolveTune() accepts .m4a,
+  .ogg, .mp3, .wav or .mid, so a pack can mix formats.
+- The Sound Test also lists sounds added by a mod (resource/raw).
+
+[Nov 16] Sound fixes
+- Menu music no longer starts underneath the Sound Test (soundTestActive
+  flag and DeviceSound.stopGeneration): music threads started before a
+  general stop abort instead of playing late. Closing the category dialog
+  without choosing (Close, Back key, tap outside) restores game music.
+- DeviceSound playback orders run on a single-thread executor instead of
+  one thread each. This fixes the intro music playing twice (two
+  MediaPlayers created in parallel, one never stopped) when a mod slows
+  startup down.
+
+
+=====================================================================
+ 6. CHARACTERS AND ASSETS
+=====================================================================
+
+[Nov 13-14] Characters loaded from assets/player/<NAME>/
+- Any folder under assets/player/ with a portrait.png or config.ini is a
+  playable character. The old players.ini list, the extraPlayers map and
+  the 5-then-paged selection code were removed. The five originals come
+  first; others follow alphabetically (loadPlayers()).
+- Sprites load from player/<NAME>/<pose>.png (ballleft1, fallingleft,
+  goal, life, crouchright ...). DeviceImage.getSprite action names were
+  adjusted for the "/" separator.
+- Gameplay type for custom characters through "type=" in config.ini
+  (sonic, tails, knuckles, amy, shadow, or any ability type; default
+  sonic). scale= and per-pose x/y offsets still come from config.ini.
+- Display names can be localised in config.ini with ru= / uk= / ch= /
+  jp= lines (UTF-8, BOM tolerated).
+- Character select screen shows portrait.png (60x60) and the name with
+  left/right arrows. The first four characters unlock with story
+  progress; characters after the fifth are freely selectable.
+- Event files: character matching and event type detection are
+  case-insensitive (folder names are upper case).
+
+
+=====================================================================
+ 7. LOADING ANIMATION
+=====================================================================
+
+[Nov 5-6] First rewrite of the loading roll intro: each frame was
+composed off-screen and drawn in one go (no flicker), with a background
+thread decoding the next frame.
+
+[Nov 14] Slot-machine intro (replaces the roll animation)
+- Clock-driven intro modelled on the China Mobile version: three start
+  logos (cmcc, des0, des1) drop in, the three reels spin (roll1 / roll0),
+  slow down (roll2), stop one by one with a small bounce, then the
+  puyosega logo stays during loading. Sprites come from assets/intro/.
+  It is drawn directly every frame, with the loading bar on top.
+  (startSlotIntro() / drawSlotIntro().)
+
+
+=====================================================================
+ 8. GAMEPLAY TWEAKS
+=====================================================================
+
+[Nov 16-17]
+- TIME ATTACK / demo game-over: the retry prompt stays available until the
+  time budget is used up (TIME ATTACK demoSecs < 60000, demo < 360000).
+  Pressing fire restarts through READY until then, and a retry costs no
+  life in those modes.
+- Super-jump JumpTimer is now the same for every character; the Amy Rose
+  minimum-inertia clamp on her second super-jump step was removed.
+
+[Nov 21]
+- Crumbling and sliding crumbling platforms (ENEMY_PLATFORM_CRUMBLY /
+  _SLIDING) now always dip when someone lands on them (JUMP_BODGE),
+  even when they are not about to break.
+
+
+=====================================================================
+ 9. TWO-PLAYER WI-FI MULTIPLAYER
+=====================================================================
+
+Design rules
+- Two devices over TCP (port 12345). The SERVER has priority whenever the
+  two devices disagree. Each device simulates only its own player; the
+  other player is a "ghost".
+- Menus that matter for both players are shared; personal screens stay
+  personal.
+
+--- Stage 1 - connection and shared menus (Nov 17) ---
+- The old experimental Wi-Fi code (JPEG screen streaming) was removed and
+  replaced by a real link layer: magic-number handshake, one reader and
+  one writer thread, typed messages, keep-alive ping and timeout.
+  Disconnects give clear messages ("Connection lost", "Connection timed
+  out", "Protocol error", "The other player left the game").
+- Wi-Fi dialog: Server (host) / Client / Cancel, or "Disconnect" if a link
+  is already open. The host sees "Waiting for the other player..." with
+  its IP and port (Cancel, timeout). The client enters the server IP; the
+  last IP is remembered; 5 s connect timeout with clear toasts.
+- When connected, a toast says whether you are SERVER (priority) or
+  CLIENT.
+- Shared menus (mpBegin / mpEnd): the game-mode menu, zone select, pause
+  and interrupted screens move in lockstep (cursor, fire and back are
+  forwarded and arbitrated by the server). In the pause menu Resume and
+  Restart are shared. Leaving to the main menu disconnects cleanly.
+
+--- Stage 2 - playing together (Nov 17-18) ---
+- Ghost of the other player: position, animation frame, direction,
+  character skin and offset sent ~30 times a second; blinking while
+  invulnerable; hidden when no data arrives for a while. Drawn with the
+  right character sprite sheet.
+- Shared objects: when a nearby enemy, ring or object changes state, an
+  event is sent. Objects are matched by (type, x, y) since array indices
+  differ; early events are queued and retried for up to 20 s.
+- Respawn: a player who loses his last life while the other still has
+  lives respawns for free.
+- READY after a death or retry is private (no deadlock between players).
+  The pending-request queue no longer blocks on one stuck message.
+  Multiplayer code is wrapped in try/catch with a one-time toast.
+- HUD: a small green / orange status square (connection fresh / stale) and
+  off-screen arrows showing where the other player is.
+- No dialogue cutscenes and no instruction messages in multiplayer: zone
+  select goes straight to READY.
+- The game-mode menu follows the server's choice even if the client has
+  not unlocked that mode (TIME ATTACK, Shadow story, demo).
+- Crumbling platforms and blue hoops (ENEMY_BLUE_BONUS) vanish only on the
+  2nd interaction by either player within 3 seconds (MP_TOUCH). Repeated
+  contacts of the same pass are debounced (platforms 170 ms, blue hoops
+  700 ms).
+- Death/respawn: after dying a player respawns automatically (menu
+  options forced to 2).
+
+--- Shared endings, lives, checkpoints (Nov 18) ---
+- Shared level completion (MP_WON): when one player finishes, the other
+  gets the level-won sequence too.
+- "LIFE LOST!" wait state: when a player loses his last life while the
+  other is alive, he sees LIFE LOST! without a menu and waits; he rejoins
+  if the other respawns, goes to LEVELDONE if the other finishes, or to
+  game over when both are out (MP_OUT).
+- Checkpoints (ENEMY_ANTENNA) are shared (MP_CHECK): a respawning player
+  uses the furthest activated checkpoint of the two players.
+- The ring sound is played when the other player takes a ring.
+
+--- Boss, sound and clock (Nov 20) ---
+- Respawn is only at the furthest checkpoint (the old "last landing spot"
+  logic was removed). The checkpoint survives a LIFE LOST and is cleared
+  after a game over.
+- Boss fight is shared: one device owns and simulates the boss and
+  broadcasts its state (mode, health, hurt timer, position, chain);
+  the other copies it as a puppet. Damage by the puppet player is sent to
+  the owner. If the owner leaves the fight, the other takes over; a late
+  arrival copies the current state; simultaneous arrivals are resolved in
+  favour of the SERVER. The boss transition object (ENEMY_CHECKPOINT) and
+  the boss are no longer synced as ordinary objects.
+- Fix: a player arriving at the boss later no longer freezes it (a late
+  joiner used to make the first player give up simulating).
+- The player who lands the final blow on the boss gets 10000 points.
+- Sounds of the other player's actions are played only when he is visible
+  on your screen: ring, green hoop, blue hoop, checkpoint post, spring
+  platforms, attack sound on an enemy, boss damage.
+- Common clock for moving enemies and sliding platforms: positions come
+  from a per-object phase and a shared clock broadcast by the server about
+  every 300 ms, so both players see them at the same place.
+- Flying enemies defeated stay defeated after a LIFE LOST respawn (list
+  reset on a new level or game over). The player who destroys a badnik
+  gets the 2000 points (not both).
+- Super-jump: its flag travels in the state, the super-jump sound plays
+  for the other player when visible, and the ghost shows only the swish
+  effect (in the right direction) while the body is hidden.
+- The ghost keeps moving, and shared moving objects keep moving, on the
+  LEVELFAILED and LEVELDONE screens, and the ghost is also shown in READY
+  and RESULTS. The ghost no longer disappears and reappears on LoopMode
+  changes (stale limit raised from 700 ms to 1500 ms; ghost no longer reset
+  on READY / LEVELFAILED / LEVELDONE).
+- Sound de-duplication: the same effect cannot fire twice within 60 ms
+  (150 ms for the boss hit sound). Checkpoint sound no longer plays twice.
+- New MP_FAIL message. A player who loses a life when the boss is already
+  beaten waits instead of respawning into a dead boss: he gets LEVELDONE if
+  the other defeats the boss, and the boss section restarts if both lose a
+  life.
+
+--- Pause and menus (Nov 21) ---
+- CONTINUE from the pause menu returns a player who was in LEVELFAILED to
+  LEVELFAILED (not GAME). Shared pause is accepted in READY. A player
+  pausing while dying is treated as coming from LEVELFAILED and, on
+  CONTINUE, respawns through READY while the other player resumes into
+  GAME (mpPauseDiverged).
+- The game-over menu shown when both players are out is shared; "LIFE
+  LOST!" stays personal. The last pause-menu entry (return to main menu)
+  and the CONFIRMMAIN screen are shared too, so confirming or cancelling
+  affects both players.
+- Fix: "the other player has no lives" information is no longer lost when a
+  player respawns.
+
+--- Shared progression (Nov 21) ---
+- Progress (highscores[level + 10]: 0 locked, 1 completed, 2 emerald piece)
+  is exchanged (MP_PROG) when connecting and when entering the main menu,
+  level select or zone select. Both players get the highest value of the
+  two for every level, so both can access the same levels, characters and
+  ARCADE MODE.
+- Borrowed progress is temporary: it is never written to the save and is
+  reverted on disconnect. What a player truly earns during the session
+  becomes permanent. A player can still win the emerald of a level that the
+  other already has.
+
+--- Progress bar and timer (Nov 21) ---
+- The old blue ticks (screen and progress bar) were removed. The other
+  player's progress is a green arrow on the progress bar, never covering
+  the white arrow (shifted 11 px left if it would overlap). The status
+  square remains at the top right.
+- When the other player reaches the end of the level, the green arrow goes
+  to the very top, and the white arrow keeps the current player's own
+  progress (it only jumps to the top if THIS player finished).
+- TIME ATTACK / ARCADE timer: demoSecs is synchronised (MP_TIME, every 200
+  ms) so players who start jumping at different moments share the same
+  clock. Each player adopts the more advanced value; only used in the same
+  level and mode, while the level is still running.
+
+
+--- Time limit, finish time and ARCADE total (Nov 22) ---
+- ARCADE MODE keeps a running total: demoSecs is the time of the current
+  level and demoLastSecs is the sum of the previous levels (shown on screen
+  as demoSecs + demoLastSecs). The 6-minute limit uses the total. (Done by
+  hand in Game_Draw.java; the multiplayer code was adapted to it.)
+- MP_TIME now carries both values (demoSecs and demoLastSecs) and compares
+  TOTALS. It is used in GAME, READY and LEVELFAILED, never once the level
+  is over (levelover == 1) and never after the finisher's time was adopted,
+  so a finished time cannot be pushed up by the other device.
+- Finish time sync: MP_WON now carries demoSecs and demoLastSecs of the
+  player who reached the end. The other player adopts exactly that time
+  (the SERVER's time wins if both finish at the same moment), and his own
+  timer stops (mpWonSync). Both players therefore see the same final time
+  in LEVELDONE / RESULTS and share the same ARCADE total for the next level.
+- TIME OVER! no longer blocks the players. Cause: DrawGame() asked for
+  LEVELFAILED on every frame once the limit was reached, which overwrote the
+  ZONESELECT / MAINMENU request made by ProcessLevelFailed() in the same
+  frame. That request is now only made from GAME and READY.
+- When the limit is reached, each player stays on the "TIME OVER!" message
+  and leaves by pressing the button himself (ZONESELECT in TIME ATTACK,
+  MAINMENU in ARCADE MODE). Nothing happens automatically: no wait for the
+  other player and no automatic respawn / exit. The "TIME OVER!" screen is a
+  shared screen (mpBegin / mpEnd(LEVELFAILED)): when one player presses the
+  button, the other player goes to the same menu too. MP_TIME lets the limit be
+  reached at nearly the same moment on both devices (values equal to the
+  limit are adopted).
+
+--- Pause spam fix (Nov 22) ---
+- Bug: a player pressing pause / continue very quickly (GAME -> PAUSESCREEN
+  -> GAME -> ...) could move a little at a time while the other player's
+  pause menu was blocked, and the two players could end up split between
+  GAME and PAUSESCREEN (the second pause message was dropped while the other
+  device was still applying the shared "continue").
+- Fix 1 (lock): after every GAME <-> PAUSESCREEN switch, this player cannot
+  start the opposite switch by himself for 1 second (MP_PAUSE_LOCK_MS):
+  pausing again right after resuming is refused, and CONTINUE / back are
+  refused right after pausing (mpPauseLock, mpPauseGate()). Moves requested
+  by the other player (shared messages) are never blocked, so both devices
+  stay together. The client also stops sending CONTINUE requests during the
+  delay.
+- Fix 2 (safety): if the other player's pause message arrives while our
+  shared "continue" has not been applied yet, it is kept and applied as soon
+  as we are back in GAME (up to 3 s) instead of being lost.
+
+- Pause spam, other commands: the softkey "back to game" (SK1 / SK2 value 6)
+  used to set GAME directly, bypassing both the shared CONTINUE and the
+  1-second lock. In multiplayer it now goes through the same path as
+  choosing CONTINUE (mpSoftResume()). The gamepad START button respects the
+  lock too. The lock now covers READY and LEVELFAILED as well as GAME
+  (mpPausable()).
+
+- Finish-time sync, follow-up: after adopting the finisher's time (mpWonSync)
+  the receiving player's timer could still add one step (+6 = 0.06 s) per
+  frame until the shared level-won state was applied (the old
+  "levelover == 0" clause of updateTime() ignored mpWonSync; it can last
+  longer in READY). The timer now stops as soon as the finisher's time is
+  adopted, so both players show exactly the same demoSecs / demoLastSecs.
+
+--- Hand edits noticed on Nov 22 (not made through patches) ---
+- mpEnter41(): the shared game-mode menu can be entered from more screens
+  than MAINMENU (e.g. language, options, info, sound menu, ...).
+- Ghost is reset when entering ZONESELECT, DEMO_START and the game-mode
+  menu as well as MAINMENU.
+- The READY start jingle is not replayed on a multiplayer respawn, and the
+  game-over jingle only plays when the player has no life left.
+- The connection status square was moved lower (top right, y = 70).
+
+
+=====================================================================
+ 10. CUSTOM FONTS
+=====================================================================
+
+[Nov 20] Russian / Ukrainian
+- Custom bitmap fonts are now used for Russian and Ukrainian in tiny,
+  small and huge text (cyrillicGlyphIndex(), cyrillicTinyX/W,
+  cyrillicHugeX/W); extra accent glyph codes (breve and diaeresis letters)
+  with reverse-map entries; Ukrainian I/YI treated as narrow; language
+  menu entries go through convertText.
+
+[Nov 21] Glyph tables
+- Device.java: CYRILLIC_GLYPHS is an int[] of code points and
+  cyrillicGlyphIndex() takes an int.
+- Chinese: new CHINESE_GLYPHS int[] table (42 characters, 6 columns x 7
+  rows of 25x25 cells in the font sheet) with CHINESE_X / Y / CELL / COLS
+  constants and chineseGlyphIndex(). hugeprintJ2ME() now uses one table
+  lookup plus a computed blit instead of ~40 hard-coded branches (same
+  output, easy to extend).
+
+
+=====================================================================
+ 11. CODE SPLIT: CRT.java AND SoundExtras.java (Dec 1)
+=====================================================================
+Goal: keep the optional EXTRAS-menu features out of Game_Draw.java so the
+game can run without them. Game_Draw.java went from 15344 to 14950 lines.
+Behaviour is unchanged (only moved code); untested on a device.
+
+CRT.java (class CRT)
+- Moved: crt, crt2, crtstart (static), crtView, CRTEnabled(), CRTView.
+- New helpers: copyFrom() (restart), startIfNeeded() (first screen),
+  cycle() (OFF -> CRT -> CRT2 -> OFF), label(), color().
+- Game_Draw keeps one field: "public CRT crtFx = new CRT(this)".
+- Save file format is unchanged (crt2 int, then crt byte, same position).
+- Hook points left in Game_Draw: field crtFx; restart copy (crtFx.copyFrom);
+  first-screen start (crtFx.startIfNeeded); OPTIONS graphics item
+  (crtFx.cycle / label / color); CRTEnabled() call after screen setup;
+  LoadGame / SaveGame (crtFx.crt2, crtFx.crt, CRT.crtstart).
+
+SoundExtras.java (class SoundExtras)
+- Moved: MUSIC_DIR, SoundFolder, soundMenuFolders, mediaPlayer, the whole
+  SOUNDTEST block (soundTestActive, soundTestPlayed, SOUND_TEST_RAW,
+  SoundEntry, isSoundFile, collectRawSounds, collectAssetSounds,
+  soundFolders, soundTestFolders, stop/play/endSoundTest, the two dialogs),
+  getSoundMenuFolders() and soundMenuLabel().
+- New helpers: startSoundTest() (EXTRAS item 3), resetMenuFolders() and
+  applyMenuChoice(res) (SOUNDMENU).
+- Game_Draw keeps one field: "public SoundExtras soundx = new SoundExtras(this)".
+- Game_Draw.playSound() (intro sound) now has its own mediaPlayer field
+  (null until used) instead of sharing the Sound Test player.
+- Hook points left in Game_Draw: field soundx; EXTRAS item 3
+  (soundx.startSoundTest); DrawSoundMenu / ProcessSoundMenu (folder list,
+  label, choice); processSound() (SoundExtras.soundTestActive).
+- DeviceSound.java: 6 references renamed, Game_Draw.SoundFolder ->
+  SoundExtras.SoundFolder (3) and Game_Draw.soundTestActive ->
+  SoundExtras.soundTestActive (3).
+
+To ship without these features: delete the file and the hook points listed
+above (the game keeps the plain CLASSIC (OGG) sound and no CRT).
+
+=====================================================================
+ 12. SOUND EFFECTS REVIEW (Dec 1)
+=====================================================================
+Findings (DeviceSound.java / GameSound.java):
+- Every effect went through the single sound thread that also loads the
+  music (MediaPlayer.create/prepare, asset lookups). While a track was
+  loading, effects waited in the queue and then all fired at once.
+- Each effect also called Resources.getIdentifier() (slow) even though
+  SoundPool effects do not need it.
+- GameSound.stopAll() passed sample ids to SoundPool.stop(), which expects
+  stream ids (it never stopped anything). play() before the sample had
+  finished decoding was silently lost, and a released pool stayed usable.
+- A finished (non-looping) music was released in onCompletion() but
+  DeviceSound.music still pointed at it: the next request for the same
+  track hit IllegalStateException in music.isPlaying() (swallowed) and the
+  track did not restart. The test also raced with onCompletion().
+- Game_Draw.bluehoops += 1 (blue hoop effect) ran on the sound thread.
+- The MediaPlayer effect branch (sfx[], sfx_available) is dead code: every
+  real effect (tune15-22 -> SoundPool keys 6,7,9,10,19-22) uses SoundPool.
+Fixes:
+- DeviceSound.playPoolSfx(): tuneflags==1 effects loaded in the SoundPool
+  are played immediately from the calling (game) thread, no queue.
+  Same rules as before (Sound Test blocks them, blue hoop counter kept,
+  Game_Draw keeps its 60/150 ms per-effect spacing).
+- getIdentifier() only in the remaining MediaPlayer branch (+ null check).
+- GameSound: has(), load-complete tracking, stream ids kept so stopAll()
+  works, released flag, play() guarded by try/catch.
+- onCompletion(): music = null when the finished player is the music;
+  PlaySound() uses a local copy of music; music is volatile.
+Follow-up (Dec 1, later):
+- releaseAll() now also stops running SoundPool effects (sfx2.stopAll()).
+- Blue hoop counter: the owner moved the "bluehoops == eventbluehoops"
+  check into testcollision() (ENEMY_BLUE_BONUS). The increment itself was
+  still in DeviceSound (sound thread, only with sound on), so the check ran
+  before the increment (off by one). "bluehoops += 1" is now done in the
+  collision, right before the check, and removed from DeviceSound (both
+  the SoundPool fast path and the old path). The counter no longer depends
+  on the sound setting.
+
+=====================================================================
+ 13. SPRING PLATFORM ANIMATION AT 33.3 / 50 FPS (Dec 5)
+=====================================================================
+Bug: at 50 FPS (also visible with the slow-motion cheat) the spring of a
+normal spring platform (ENEMY_PLATFORM_SPRING) stretched while Sonic was
+still crouching on it.
+Cause: all landing platforms advance their animation with bounceTick (one
+step per crouch state change while Sonic is crouching, normal ticks
+afterwards), but the non-sliding spring still used fpsTick(), so its
+squashed -> extended steps ran fpsmode times faster than the crouch.
+Fix: that spring case now uses bounceTick like the sliding spring and the
+other platforms. 16.7 FPS is unchanged (bounceTick == one step per frame).
+Not compiled in the new container (one-token change); untested on device.
+
+=====================================================================
+ 14. SOUND TEST CLOSED WHEN THE PLAY GAME MENU OPENS (Dec 7)
+=====================================================================
+Bug: in multiplayer, a player inside the SOUND TEST (EXTRAS menu, shown as
+Android dialogs over LoopMode 39) was carried into the game mode / level
+chosen by the other player, with the dialog still open.
+Fix: SoundExtras.closeSoundTest() dismisses the current Sound Test dialog
+(the existing dismiss listener stops the sound and calls endSoundTest(),
+which gives the music back to the game). Game_Draw calls it each time the
+LoopMode becomes 41 (PLAY GAME), in both LoopMode switch blocks.
+SoundExtras tracks the dialog being shown (currentDialog).
+Untested on device (not compiled in this container).
+
+=====================================================================
+ 15. DIALOGS CLOSED WHEN THE APP GOES TO THE BACKGROUND (Dec 11)
+=====================================================================
+Bug: putting the app in the background while the Multiplayer dialogs, the
+Mod Loader dialog or the Sound Test was open could soft-lock the game
+(Shell.onPause -> canvas.reset() switches to INTERRUPTED while a dialog is
+still attached; the Mod Loader dialog makes the game thread wait for its
+dismissal, and the Sound Test mutes every sound until endSoundTest()).
+Fix: Game_Draw.reset() (called by Shell.onPause and Device.hideNotify) now
+calls closeOverlayDialogs() first. The dialogs opened by the game are
+registered with trackDialog(): Mod Loader list, multiplayer mode choice,
+"already connected", IP selection, server waiting dialog and client IP
+dialog. They are dismissed on the UI thread; their own dismiss listeners
+restore the state (Mod Loader: pause = false; Sound Test:
+SoundExtras.closeSoundTestNow() -> endSoundTest()).
+The server waiting thread now stops when its dialog is closed (no more
+"Nobody connected" toast / late connection after the dialog is gone).
+New hook points in Game_Draw: reset(), closeOverlayDialogs(), trackDialog()
+and its calls; SoundExtras.closeSoundTestNow().
+Compiled only partly in this container (project classes GLPresenter,
+ModStateSync and R missing here; no errors in the changed code); untested
+on device.
+
+=====================================================================
+ 16. CODE SPLIT: Multiplayer.java (Dec 16)
+=====================================================================
+Experiment: move the Wi-Fi multiplayer code out of Game_Draw.java without
+changing behaviour. Game_Draw.java: 14987 -> 13656 lines; Multiplayer.java:
+1475 lines (182 members).
+Method: automatic, not by hand. A small tool based on the javac Trees API
+(attributed AST) listed every member named mp*/MP_*/Mp* plus
+searchNetwork, iniciarReceptor, iniciarCliente, getLocalIpAddress,
+ispublicIP and OnIPSelectedListener, cut them from Game_Draw, and rewrote
+every reference using the compiler's own symbol resolution:
+- inside Multiplayer: Game_Draw members become "g.member" (static ones
+  "Game_Draw.member"), "this" meaning the game becomes "g";
+- inside Game_Draw (and other files): moved members become "mp.member"
+  (static ones "Multiplayer.member").
+Names are unchanged (mpBegin, mpEnd, mpSend, MP_PORT, ...): only the
+prefix changed, e.g. "mpBegin(ZONESELECT)" -> "mp.mpBegin(ZONESELECT)".
+Kept in Game_Draw: "multip" (used everywhere) and the hook calls in the
+process/draw methods.
+Structure: Game_Draw has the field "public Multiplayer mp = new Multiplayer(this)".
+Multiplayer has "volatile Game_Draw g" and contains the inner classes MpMsg,
+MpPlay and MpLink, the dialogs (searchNetwork, server/client dialogs, IP
+list) and OnIPSelectedListener. The menu code now uses
+Multiplayer.OnIPSelectedListener.
+Mods: ModStateSync copies the non-final fields of Game_Draw, so "mp" is
+copied to the mod instance. runHook() points mp.g at the mod instance while
+the hook runs and puts it back afterwards (try/finally), so the multiplayer
+code reads/writes the same data as the mod hook. Mod sources that call
+mp* methods or read mp* fields directly must now use "mp." (or
+"Multiplayer." for static ones).
+Checked: the whole project compiles with no new error (same result as before
+the split; the project classes missing in this container were stubbed).
+Not run on two devices.
+
+=====================================================================
+ 17. EXIT FROM THE APP ON SKETCHWARE PRO BUILDS (Dec 20)
+=====================================================================
+Bug: after building the .apk with Sketchware Pro (min_sdk 9, target_sdk
+25, Java 1.7, Dx), confirming EXIT restarted the game instead of leaving.
+The old exit ran at the end of the game thread:
+    Shell.sInstance.finish(); System.exit(0);
+Likely causes: finish() is asynchronous and the process was killed at once,
+so Android still had a live activity in the task and re-created it; and
+Editor$PlayerService (declared in the manifest) returns START_STICKY, so
+Android may restart the process after it dies.
+Fix (confirmed working by the owner on Sketchware Pro):
+- Shell.quitApp(): stopService(Editor.PlayerService), then
+  finishAndRemoveTask() (API 21+) / finishAffinity() (API 16+) / finish(),
+  then a delayed killProcess + System.exit(0) (600 ms) on the main
+  looper, so onStop() can still call SaveGame().
+- Game_Draw: "if (b_Exit) Shell.quitApp();" replaces finish()+exit().
+Same idea as ModBoot.relaunch() (finishAffinity, then kill after a delay),
+without the alarm that reopens the game. Java 1.7 compatible (no lambdas).
+
+=====================================================================
+ 18. ANDROID VERSION REVIEW AND GameSound FIX (Dec 20)
+=====================================================================
+Reading of the SDK_INT checks and APIs used (nothing run on old devices):
+- Game: about Android 4.4 (API 19) to be reasonably safe; 4.1 (API 16) in
+  theory. Choreographer needs 16, the OpenGL presenter 17, immersive
+  full screen 19. try-with-resources (Java 1.7) relies on
+  Throwable.addSuppressed (API 19) when an exception occurs in the block.
+- Mod Loader: Android 5.0 (API 21) (ModLoader.MIN_SDK = 21); below, it is
+  disabled with a message and the game starts normally.
+- Sound: SoundPool.Builder and MediaPlayer.setAudioAttributes need API 21
+  (older SoundPool constructor used below).
+- Files: runtime permissions from API 23; MediaStore.Downloads API 29;
+  all-files access API 30 (not on Android TV); media permissions API 33;
+  notification channel (Editor$PlayerService) API 26.
+- Sketchware manifest min_sdk is 9, so Android will not stop the install on
+  old systems even though the game probably does not run that far back.
+Fix: GameSound used ConcurrentHashMap.newKeySet() (added in my sound
+rework, section 12), which only exists from Android 7 (API 24) and could
+break the sound at start-up on older devices. It now uses
+Collections.newSetFromMap(new ConcurrentHashMap<Integer, Boolean>()).
+
+=====================================================================
+ 19. MOD LOADER DISABLED BELOW ANDROID 5.0 (Dec 20)
+=====================================================================
+Already in place: ModLoader.MIN_SDK = 21 marks the Mod Loader unavailable
+below Android 5.0 (same mechanism as DISABLE_ON_ANDROID_TV), and the EXTRAS
+menu item shows "Mod Loader unavailable on this device (needs Android 5.0
+or newer)" instead of opening anything.
+Gaps closed:
+- ModLoader constructor: the compiler (JavaECJCompiler: ECJ, dx) is now
+  created only when the Mod Loader is available; before, it was built
+  before the version check.
+- ModLoader.restorePersisted(): returns at once when unavailable (no stored
+  mod is applied on such a device, e.g. after restoring data from a newer
+  one).
+- ModLoader.setMod(): returns when unavailable (loadMod() already did).
+- ModBoot.applyEarly(): returns below API 21 (no replaced-class dex is
+  injected into the class loader).
+The rest of the game does not depend on the Mod Loader, so it starts as usual.
+Compiled with the rest of the project (stubs for the missing classes).
+Follow-up: the ModLoader.java copy I patched still called Game_Draw.trace(),
+which the owner's current Game_Draw no longer has (compile error "trace(String)
+is undefined for the type Game_Draw"). That call (in relaunchApp) was removed
+from the delivered ModLoader.java. Shell.java (not delivered here) also has 3
+Game_Draw.trace(...) calls in the copy I saw; they are not needed.
+
+=====================================================================
+ 20. MOD LOADER COMPILE ERRORS AFTER THE CODE SPLITS (Dec 21)
+=====================================================================
+Bug: a mod that contains a copy of Game_Draw.java no longer compiled
+(log.txt, 5 ECJ errors). The Mod Loader renames Game_Draw to ModGame_Draw
+(a different class, package "...sum.mod", NOT a Game_Draw subclass) in
+every source file that defines it. After the splits the copy contained:
+  public Multiplayer mp = new Multiplayer(this);   // constructor wanted a Game_Draw
+  public CRT crtFx = new CRT(this);
+  public SoundExtras soundx = new SoundExtras(this);
+  if (inst instanceof Game_Draw) mp.g = (Game_Draw) inst;   // became ModGame_Draw
+  mp.g = this;
+=> "The constructor Multiplayer(ModGame_Draw) is undefined" (x3) and "Type
+mismatch: cannot convert from ModGame_Draw to Game_Draw" (x2).
+Fix:
+- Multiplayer, CRT and SoundExtras constructors take an Object: a Game_Draw
+  is used as is; anything else (the mod copy) means "the running game",
+  Game_Draw.frame. The mod's fields are replaced by the game's objects when
+  ModStateSync copies the state, so the mod works on the real multiplayer /
+  CRT / sound-extras state.
+- New Multiplayer.useInstance(Object): switches mp.g to the instance only if
+  it is a Game_Draw (a mod that really subclasses Game_Draw); otherwise it
+  does nothing. runHook() now calls mp.useInstance(inst) before the hook and
+  mp.useInstance(this) afterwards (no cast to Game_Draw any more, so the
+  renamed copy compiles).
+Mod authors: the Game_Draw.java copy inside a mod folder must be updated
+too (it still contains the old lines, which is what the log shows).
+Checked by renaming the new Game_Draw like ModLoader.copyJava() does and
+compiling it against the project. Not run on a device.
+Known limit: inside a ModGame_Draw copy, the multiplayer code still runs on
+the real game's data (Game_Draw.frame), not on the mod instance's copy.
+
+=====================================================================
+ 21. KNOWN LIMITATIONS
+=====================================================================
+- Multiplayer has been tested logically (compiles, flow reviewed) but not
+  extensively on two physical devices.
+- If both players lose a life during the boss fight, the boss section
+  restarts on the next arrival.
+- With different FPS settings on the two devices, the boss death timer
+  only differs slightly after an owner hand-over.
+- In ARCADE mode the clocks are aligned by taking the more advanced total
+  (the player who started earlier); after a finished level the finisher's
+  time is used for both players.
+- Mods that replace Game_Draw.java must be kept in sync with the base game
+  when multiplayer code changes.
+- The split files depend on public members of Game_Draw (activity, dst,
+  frameLayout, musicwanted, releaseAllSounds, Toast...): renaming them
+  requires updating CRT.java / SoundExtras.java too.

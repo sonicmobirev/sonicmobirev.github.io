@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html translate="no">
+  <head><meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Other Extras - Sonic Jump Revival</title>
+    <link rel="icon" type="image/png" href="../img/favicon.png">
+    <link rel="stylesheet" href="../../styles/subsites.css">
+    <link rel="stylesheet" href="../styles.css">
+    <script type="text/javascript" src="../../scripts/subsites.js"></script>
+  </head>
+  <body style="background-image: url('../bg/bg9.gif');">
+    <header>
+      <span class="burger2" id="leftBurger" onclick="leftNav()">&#9776;</span>
+      <div>
+        <a href="../main/updates.html" class="header-top"><span>Updates</span></a>
+        <a href="../main/projects.html" class="header-top"><span>Projects</span></a>
+        <a href="../main/onlinestages.html" class="header-top"><span>Online Stages</span></a>
+      </div>
+      <div>
+        <a href="../main/manual.html" class="header-bottom active"><span>Game Manual</span></a>
+        <a href="../main/museum.html" class="header-bottom"><span>Museum</span></a>
+        <a href="../main/support.html" class="header-bottom"><span>Support</span></a>
+      </div>
+      <a href="../../main/updates.html" class="mobirev" target="_blank"><img src="../../img/mobirev_link.png"></a>
+    </header>
+    <nav id="myLeftNav" class="anchor">
+      <div>
+        <a href="../main/manual.html" class="button">&#8617; BACK</a>
+        <a href="#modloader" onclick="closeNav()" class="button">Mod Loader</a>
+        <a href="#soundtest" onclick="closeNav()" class="button">Sound Test</a>
+      </div>
+    </nav>
+    <section onclick="closeNav()" class="color9">
+      <h1>Other Extras</h1>
+      <br id="modloader"><h2>Mod Loader</h2>
+      <article>
+        <h3 class="title">Description</h3>
+        <img src="img/extras0.png" class="center">
+        <p>
+          The Mod Loader is a feature that allows users to load their mods directly into the game.
+          This is a great feature to let users modding the game in case they don't have access to modding applications.
+          This page explains how to use the Mod Loader.
+        </p>
+        <p>
+          If you encounter glitches or other problems with the <strong>Mod Loader</strong>, some of your answers can be found in the <a href="../support/questions.html#modloader"><strong>Q&A Page</strong></a>.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Mod content</h3>
+        <p>
+          Before using the Mod Loader, you need a .zip file containing the content of your mod.
+          In a .zip file contains 3 folders (assets, java and res) and a config.ini file.
+          You can make modifications to the content in the folders, but make sure that the config.ini file is present alongside the folders.
+        </p>
+        <p>
+          <strong>ASSETS FOLDER:</strong><br>
+          This folder is where the game assets are located.
+          Here is the list of content you can find in this folder:
+          <ul>
+            <li><strong>CRT FOLDER</strong>: CRT filters.</li>
+            <li><strong>INTRO FOLDER</strong>: Game introduction sprites and backgrounds.</li>
+            <li><strong>PLAYER FOLDER</strong>: Playable characters data and sprites.</li>
+            <li><strong>MUSIC FOLDER</strong>: Soundtracks (except the original one).</li>
+            <li><strong>MISCELLANEOUS</strong>: Map content, sprites and backgrounds (except the ones for the menus and the default virtual pad).</li>
+          </ul>
+        </p>
+        <p>
+          <strong>JAVA FOLDER:</strong><br>
+          This folder is where the Java code is located.
+          The <strong>Game_Draw.java</strong> file is where most of your modifications can be present.
+        </p>
+        <p>
+          <strong>RESOURCE/RES FOLDER:</strong><br>
+          This folder is where the resource of the game is located.
+          Here is the list of different folders with their content:
+          <ul>
+            <li><strong>DRAWABLE</strong>: Menu sprites, menu backgrounds and the default virtual pad.</li>
+            <li><strong>MIPMAP</strong>: Application icons and Android TV banner.</li>
+            <li><strong>RAW</strong>: Original soundtrack (.ogg), sound effects and language text files (.json).</li>
+            <li><strong>VALUES</strong>: Application name.</li>
+          </ul>
+        </p>
+        <p>
+          <strong>CONFIG.INI:</strong><br>
+          This file is used for the Mod Loader to detect the mod content.
+          It contains the <strong>Game_Draw.java</strong> file location and the different <strong>LoopMode</strong> numbers.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Moving and extracting the mod</h3>
+        <p>
+          Once your mod content is ready, place the 3 folders and the config.ini file in a folder and zip it in a .zip file.
+        </p>
+        <p>
+          For your mod to be selectable in the Mod Loader, you need to move and extract the .zip file in the <strong>Android/ media/ io.github.sonicmobirev.sonicjumprevival/ mods</strong> folder location.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Mod Loader menu</h3>
+        <img src="img/extras1.png" class="center">
+        <p>
+          While entering the Mod Loader menu, you will see one or multiple game state option(s).
+          When using the Mod Loader for the first time, selecting your mod and press <strong>OK</strong> makes the game performing a decompilation of your mod.
+          Once the decompilation is over, the game closes automatically.
+        </p>
+        <img src="img/extras2.png" class="center">
+        <p>
+          The <strong>Default</strong> state option is used to bring the game back to its original form when a mod is loaded.
+          The mod state option is displayed in the menu with your name of the mod folder.
+          After loading a mod, a new option with the .jar prefix is available in the Mod Loader menu.
+          This new option allows you to load the mod without decompiling the mod content.
+        </p>
+      </article>
+      <article>
+        <h3 class="title">Reboot process</h3>
+        <p>
+          Once the game is closed after selecting the mod or the <strong>Default</strong> state option from the Mod Loader menu, you have to open and reboot the Sonic Jump Revival application twice to boot the game normally.
+          During the first reboot, you may encounter a message to inform you that the mod is loaded and you need to reboot the application for the game to boot normally.
+        </p>
+        <p>
+          After loading a mod, it is preserved into the game.
+          So anytime you open the Sonic Jump Revival application, your mod is always active.
+        </p>
+      </article>
+      <br id="soundtest"><h2>Sound Test</h2>
+      <article>
+        <h3 class="title">Description</h3>
+        <img src="img/extras3.png" class="center">
+        <p>
+          The <strong>Sound Test</strong> allows you to play and test the different music tracks and sound effects from the soundtracks directly into the game.
+          This feature may be useful for testing the music player.
+        </p>
+        <p>
+          The first menu is the soundtrack selection.
+          The first option is the <strong>resource/raw</strong> folder, dedicated to the <strong>AIRPLAY (OGG)</strong> soundtrack and the sound effects.
+          The other options are the other available soundtracks from the <strong>assets/music</strong> folder.
+        </p>
+      </article>
+    </section>
+    <footer>
+      <br><hr>
+      <p>
+        <strong>
+          Original game ©SEGA CORPORATION.<br>
+          ©AIRPLAY/SEGA CORPORATION, 2005, 2007, 2011. All rights reserved.<br>
+          SONIC JUMP, Sonic the Hedgehog and all related characters are registered trademarks of SEGA CORPORATION.
+        </strong>
+      </p>
+      <div></div>
+    </footer>
+  </body>
+</html>

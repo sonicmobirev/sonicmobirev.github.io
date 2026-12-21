@@ -48,9 +48,15 @@ h1, h3{
   font-style: italic;
   text-align: center;
 }
+p{
+  margin: 10px;
+}
 section{
   min-height: 100vh;
   flex-direction: column;
+}
+strong{
+  text-shadow: -1px 0 #000, 1px 0 #000, 0 -1px #000, 0 1px #000, -1px 1px #000, 1px 1px #000, 1px -1px #000, -1px -1px #000;
 }
 
 /* Custom Classes */
