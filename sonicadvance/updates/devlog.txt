@@ -409,12 +409,16 @@ Code review of the pipe movement (rare bug, not reproducible). In PlayerObject t
 
 1.ci - Mod Loader diagnostics: GL thread stack sampling (40 x 50 ms) at 10 s; two minimal test mods (assets only / one class only).
 
-1.cj  Mod Loader: when a mod dex is injected, base.apk is copied to a private folder and the copy replaces the base.apk element in the app class loader (Android 8+), so original classes are no longer run from the AOT-compiled APK code that assumed the original class layout; result noted in mods/log.txt. Not tested in game.
+1.cn - Mod Loader: the mods' java folder is no longer supported (JAVA_ENABLED = false: no compilation, no class injection, no hidden-API access); only assets and resource are applied; diagnostics only with a "diag" line in mods/debug.txt. Built for both 60fps and 15fps. Not tested in game.
 
-1.ck  Mod Loader: mod classes are no longer loaded at startup but ~10 s later, and mods/log.txt now records the game viewport geometry (screen size, scale factor, Def.SCREEN, density) to diagnose a misplaced canvas when mod classes are active. Not tested in game.
+1.co - Level unlock cheat: 5 taps instead of 7 on the title screen (user's TitleState.java, both versions).
 
-1.cl  Mod Loader: optional mods/debug.txt switches (skipDiag, skipAssets) and a TestEmpty mod to isolate which part of mod activation breaks rendering; viewport logs showed correct logic geometry. Not tested in game.
+1.cp - Touch: a tap that closes a screen no longer also validates the screen underneath. After RESUME (interruption) the stage-select / menu touch buttons are flushed (no stage chosen by the same tap); skipping the record table also flushes touch state and keys (the same tap no longer skips the TIPS loading screen). 60fps and 15fps. Not tested in game.
 
-1.cm  Added bisect test mods (unmodified TitleState; harmless extra asset) for the remaining canvas problems; mod activation alone and diagnostics were confirmed fine by an empty test mod. Not tested in game.
+1.cq - Loading (TIPS) screen: if a finger is still down when it starts (e.g. the tap that skipped the record table), skipping is ignored until that finger is lifted; a global finger-down flag was added to TouchKeyRange. 60fps and 15fps. Not tested in game.
 
-1.cn  Mod Loader: the mods' java folder is no longer supported (JAVA_ENABLED = false: no compilation, no class injection, no hidden-API access); only assets and resource are applied; diagnostics only with a "diag" line in mods/debug.txt. Built for both 60fps and 15fps. Not tested in game.
+1.cr - User-edited State files and TextWrap replaced in both versions (library sync).
+
+1.cs - New <R> anchor (right-aligned text, besides <L>/<H>) for HELP, CREDITS and TIPS, allowed in every tip file; drawing width of HELP and TIPS now matches the wrapping width so <R> sits on the right edge of the text area; anchor reset before drawing. 60fps and 15fps. Not tested in game.
+
+1.ct - Right-aligned text (<R>): trailing spaces are removed from every wrapped line and ignored when computing the <R> position, so they no longer shift the text left. 60fps and 15fps. Not tested in game.
