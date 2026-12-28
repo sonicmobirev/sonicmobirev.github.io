@@ -51,12 +51,40 @@
             <li><strong>Portuguese</strong> (pt.json)</li>
             <li><strong>Brazilian Portuguese</strong> (br.json)</li>
             <li><strong>Russian</strong> (ru.json)</li>
+            <li><strong>Chechen</strong> (ce.json)</li>
             <li><strong>Ukrainian</strong> (uk.json)</li>
             <li><strong>Japanese</strong> (jp.json)</li>
             <li><strong>Simplified Chinese</strong> (ch.json)</li>
           </ul>
         </p>
         <p>You can work on other languages of your preferences. However, some languages may only be verified by your own responsibility.</p>
+      </article>
+      <article>
+        <h3 class="title">
+          <img src="../../img/new-ezgif.com-resize.gif" style="margin: 8px;">
+          Language addition
+          <img src="../../img/new-ezgif.com-resize.gif" style="margin: 8px;">
+        </h3>
+        <p>
+          Since the v4.1.0 of Sonic Jump Revival, you can add languages on your own without the need to change the java code!
+        </p>
+        <p>
+          <strong>LANG FOLDER:</strong><br>
+          In the <strong>assets</strong> folder is a folder named <strong>lang</strong> which contains flag images and a <strong>config.ini</strong> file.
+          To add your own language, it is important to add flag images and add information in the <strong>config.ini</strong> file.
+        </p>
+        <p>
+          <strong>CONFIG.INI FILE:</strong><br>
+          The <strong>config.ini</strong> file contains information to display the languages and their necessary functionalities and content.
+          This file contains lines that represent each language.
+          Here is the list of information that each line represents:
+          <ul>
+            <li><strong>"number":</strong> The language number and the flag image name to display on the Language select menu.</li>
+            <li><strong>lang=</strong> Contains the language initial in ISO code format.</li>
+            <li><strong>file=</strong> Contains the .json file name in the <strong>res/raw</strong> folder.</li>
+            <li><strong>name=</strong> Contains the language name to display on the Language select menu.</li>
+          </ul>
+        </p>
       </article>
       <article>
         <h3 class="title">J2ME fonts</h3>
@@ -155,15 +183,20 @@
             <li><strong>tune13: Mechanical Zone</strong></li>
             <li><strong>tune14: Mountain Zone</strong></li>
             <li><strong>tune15: Jungle Zone</strong></li>
-            <li><strong>tune16: Cosmic Zone</strong></li>
-            <li><strong>tune17: Story Ending</strong></li>
+            <li><strong>tune16: Cosmic/Bonus Zone</strong></li>
+            <li><strong>tune17: Ending Story</strong></li>
             <li><strong>tune18: Cutscenes</strong></li>
+            <li><strong>tune37*: Ending Screen (FIN)</strong></li>
           </ul>
+        </p>
+        <p>
+          <strong>*</strong>The tune37 music track is optional and is not available in the <strong>AIRPLAY (OGG)</strong> soundtrack.
         </p>
         <p>
           The game supports <strong>.mid</strong>, <strong>.ogg</strong>, <strong>.mp3</strong> and <strong>.m4a</strong> files.
         </p>
         <p>
+          <strong>SPECIFIC ACT MUSIC:</strong><br>
           You can also add a music track for each act.
           To do so, add <strong>-2</strong> (for <strong>ACT 2</strong> stages) and <strong>-3</strong> (for <strong>ACT 3</strong> stages) at the end of the stage file name.
           For example: <strong>tune11-2</strong> is the music track for <strong>Green Hill Zone Act 2</strong>.
