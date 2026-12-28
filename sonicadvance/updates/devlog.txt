@@ -422,3 +422,24 @@ Code review of the pipe movement (rare bug, not reproducible). In PlayerObject t
 1.cs - New <R> anchor (right-aligned text, besides <L>/<H>) for HELP, CREDITS and TIPS, allowed in every tip file; drawing width of HELP and TIPS now matches the wrapping width so <R> sits on the right edge of the text area; anchor reset before drawing. 60fps and 15fps. Not tested in game.
 
 1.ct - Right-aligned text (<R>): trailing spaces are removed from every wrapped line and ignored when computing the <R> position, so they no longer shift the text left. 60fps and 15fps. Not tested in game.
+
+1.cu - 15fps GameState replaced by the user version (automatic TIPS wrapping restored).
+
+1.cv - Title screen picture layout through assets/title/config.ini: <L>/<C>(<H>)/<R> per picture (title_left, title_right, title_sega); defaults unchanged when the file or a line is missing. 60fps and 15fps. Not tested in game.
+
+1.cw - Title screen: the screen is cleared to black before the title pictures are drawn, so areas not covered by a picture (config.ini positions, narrow title_left) stay black. 60fps and 15fps. Not tested in game.
+
+1.cx - 15fps: zone (stage) select by touch confirmed the option above the one tapped; the touch boxes now use the same -12 px offset as the 60fps build. Not tested in game.
+
+1.cy - Swinging hooks (Furiko, Secret Base): the pendulum is a discrete integer scheme tuned for one step per 63 ms; integrated with small time steps its energy drifted upwards (swing growing from +/-55 deg to +/-80 deg and more after a few minutes, faster at high fps; the tester video shows ~90 deg). The original step is now run exactly once per asset unit (constant amplitude at every framerate) and the displayed angle is interpolated between the last two steps. Verified by simulation only; not tested in game.
+
+1.cz  (60fps) Secret Base pipe fixes: (a) PipeIn air entry now requires the character to be aligned with the mouth (no entry when jumping beside it, like 15fps); (b) PipeOut exit speed change rebases the pipe leg (start position/time), which previously threw the character back into the wall and killed it.
+
+1.da  (both) Title screen: new <N> tag in assets/title/config.ini (picture not drawn/loaded); title_right.png is looked up in /lang<languageConfig>/ first and falls back to /title/ (replaces the fixed languageConfig>=6 rule), also when the language is changed.
+1.db  (60fps) Renamed Main.fps60Max to Main.fpsLimit.
+
+1.dc  (both) Language folders are counted automatically (/langN with mui.json, GlobalResource.languageCount()); language selection wraps on that count, invalid saved language falls back to 0. Added languages (index >= 9) are shown as text (optional /langN/language.txt) with an "n/total" counter; opening animation looked up in /langN/opening/ if present; font 14 only for language 8.
+
+1.dd  (both) Language name is now cut directly from assets/animation/language.png (20 px line number = GlobalResource.languageConfig, 86 px wide), so added languages only need a new line on the sheet; text fallback when the sheet has no line. Updated language.json/png integrated.
+
+1.de  (both) Code cleanup: every StringBuilder/append sequence building "/lang<languageConfig>/..." paths (State, GameState, TitleState, SpecialStageState, PlayerObject, BossExtra) replaced by a single string concatenation, temporary variables inlined when used once. No behaviour change. User's updated State.java (language menu, pad option sprites) integrated.

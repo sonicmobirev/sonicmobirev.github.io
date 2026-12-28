@@ -1,6 +1,6 @@
 =====================================================================
  SONIC JUMP REVIVAL - DEVLOG
- Changes made between November 3 and November 22, 2026
+ Changes made between November 3 and December 25, 2026
 (rebuilt on Nov 22 from the delivered files; work done on Nov 3-4 before the
 first saved file is not itemised)
 =====================================================================
@@ -31,7 +31,9 @@ Contents
  18. Android version review and GameSound fix
  19. Mod Loader disabled below Android 5.0
  20. Mod Loader compile errors after the code splits
- 21. Known limitations
+ 21. New soundtracks, Chinese text update and tune37 ending music
+ 22. Language menu with flags driven by lang/config.ini
+ 23. Known limitations
 
 Entries are grouped by topic and then listed in date order. Dates are
 the days the changes were made; a few small items are approximate.
@@ -816,7 +818,102 @@ Known limit: inside a ModGame_Draw copy, the multiplayer code still runs on
 the real game's data (Game_Draw.frame), not on the mod instance's copy.
 
 =====================================================================
- 21. KNOWN LIMITATIONS
+ 21. NEW SOUNDTRACKS, CHINESE TEXT UPDATE AND tune37 ENDING MUSIC (Dec 25)
+=====================================================================
+Content added by the owner (no code involved):
+- Two new soundtracks in assets/music: "2005 (I-MODE)" and "2005 (J2ME)"
+  (MIDI files tune01, 04, 05, 08, 11-19; they appear automatically in the
+  SOUND menu, which lists the folders of assets/music).
+- ch.json (Chinese text) updated with the corrections of a Chinese tester
+  who checked the translation (252 strings, same structure as before).
+- Both new folders contain a tune19.mid, which no code uses (the owner will
+  rename these files himself; the game now looks for tune37, see below).
+
+New structure: ending music "tune37" (played once)
+- ProcessFin() (the end screen after the credits) used to ask for
+  SFX_CREDITS, i.e. to keep playing tune17 (all emeralds) in a loop.
+  It now asks for the new SFX_ENDING (119) when ALL of these are true:
+    - the demo flag is off (same condition as before),
+    - allEmeralds is true (the case where tune17 played),
+    - the chosen soundtrack folder contains tune37 (m4a, ogg, mp3, wav
+      or mid): DeviceSound.soundtrackHasTune(37).
+  Otherwise it behaves exactly as before (SFX_CREDITS: tune17/tune18).
+  The CLASSIC soundtrack (no folder, raw resources) never has tune37, so
+  nothing changes there.
+- SFX_ENDING = 119 is mapped to tune number 37 in DeviceSound.SOUNDS, and
+  Game_Draw.tuneflags gets a 23rd value, 3 ("music, played once": the
+  dispatcher in the main loop already turns every value other than 2 into
+  a non-looping play). tune37 stops tune17 (different tune number) and
+  is not looped; when it ends the player is released and the screen
+  after it starts the title music as before.
+- The number 37 was chosen over 19 because tune19 is also the raw sound effect
+  of SFX_PLATFORM (115); the effect never reads the soundtrack folders, so it
+  would not conflict, but 37 leaves no doubt. Rename tune19.mid to tune37.mid
+  in the soundtrack folders to use it.
+- If the ending should also replace tune18 (not all emeralds), remove
+  "allEmeralds &&" in ProcessFin().
+Files changed: Game_Draw.java (constant, tuneflags, ProcessFin),
+DeviceSound.java (SOUNDS entry + soundtrackHasTune()). Compiled against
+the project with stubs; not run on a device.
+
+=====================================================================
+ 22. LANGUAGE MENU WITH FLAGS, DRIVEN BY assets/lang/config.ini (Dec 26)
+=====================================================================
+Why: with a 12th language (Chechen, ce.json) the old list menu (one line per
+language) no longer fitted the screen height. Languages are now chosen like
+the character in the PLAY GAME menu, and the list is read from a file, so a
+language can be added without touching the Java code.
+Owner content: assets/lang/ (flags 1.png..12.png + config.ini), the new
+resource/raw JSON set (adds ce.json) and the owner's Game_Draw.java (in
+which ProcessFin now plays tune37 as soon as the folder has it; the
+SFX_FIN constant replaces SFX_ENDING).
+config.ini format (one language per line, in menu order):
+  <n>: lang=<ISO code> file=<json name in resource/raw> name=<name shown>
+  - <n> = flag image assets/lang/<n>.png (any size, drawn centred; the
+    owner's flags are up to 120x60). If the line has no number, the
+    position in the list is used.
+  - lang= is matched with the device language: "fr", or "pt-BR" / "fr-CA"
+    (language-country, tried first). The old code "br" still means pt + BR.
+  - file= is the JSON name (without .json) and also the code used for
+    cutscenes_<file>.ini and the character names. It must stay "jp" and
+    "ch" for Japanese and Chinese (the font code tests those names).
+  - name= is everything after "name=" (spaces allowed).
+  A UTF-8 BOM and Windows line endings are accepted. If config.ini is
+  missing, the built-in list of the original 11 languages is used.
+New menu (LoopMode LANG):
+- Title, flag in the centre, arrows left/right, language name below with
+  the animated ring cursor. Confirm on the name (touch, fire key) to choose.
+  The arrows (touch on each side, left/right keys) loop: last -> first and
+  first -> last. The two arrows are always shown.
+- The cursor starts on the current language, or on the device language at
+  the first launch. config.ini is read again each time the menu opens.
+- arrowL (new variable of the owner) is now arrowL[0] = index of the language
+  displayed in the menu; it is needed, like arrowN[0][0] for characters.
+- Touch: DrawLangMenu stores the screen positions of the flag and of the
+  name (langFlagY, langNameY); the LANG case of the touch handler uses them.
+Language numbering:
+- language / highscores[3] is the line number in config.ini (1..n). The
+  language detected at launch (Locale.getDefault()) is looked up in the same
+  list (detectDeviceLanguage); unknown device languages give the first line
+  (English). initLanguage(n) no longer has a switch: it loads
+  langList[n-1].file. The '*' cheat that cycles languages uses the list size.
+- Because the number is the line position, ADD NEW LANGUAGES AT THE END of
+  config.ini: inserting one in the middle shifts the saved language of
+  existing players (this already happened once with Chechen: a player who
+  had Ukrainian saved now gets Chechen until they choose again).
+Note found while checking: config.ini line 12 had "file=cn" but the Chinese
+file is ch.json (and the code tests "ch"); corrected to "file=ch".
+The first-launch behaviour is unchanged: the detected language only
+translates the first screen, then the language menu is shown (now with the
+detected language preselected).
+Files changed: Game_Draw.java (LangEntry/loadLangConfig/detectDeviceLanguage/
+initLanguage/LoadFlag, DrawLangMenu, ProcessLangMenu, DoMenu, touch case
+LANG, constructor). Compiled against the project with stubs; the parser and
+the device-language matching were run on the real config.ini. Not run on a
+device.
+
+=====================================================================
+ 23. KNOWN LIMITATIONS
 =====================================================================
 - Multiplayer has been tested logically (compiles, flow reviewed) but not
   extensively on two physical devices.
